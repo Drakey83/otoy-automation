@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Core permissions for the main window, and — critically — IPC access for the local http://127.0.0.1:8765 origin the window loads its UI from. Without the `remote` grant below, Tauri 2 blocks the page (served over http, not the app protocol) from calling shell commands like minimize_all_to_tray/set_tray_tooltip, so the tray button silently does nothing.",
+  "windows": ["main"],
+  "remote": {
+    "urls": [
+      "http://127.0.0.1:8765/*",
+      "http://localhost:8765/*"
+    ]
+  },
+  "permissions": ["core:default"]
+}

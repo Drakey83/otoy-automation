@@ -1,0 +1,31 @@
+# What the app and its test suite need. Install with:  pip install -r requirements.txt
+#
+# THIS FILE WAS BOTH WRONG WAYS AT ONCE. It listed pandas, which nothing imports, and omitted
+# Pillow, which a suite that runs in every sweep imports at the top of a function — so a fresh
+# machine installed a package it never used and then failed a test for one it was never told
+# about. Checked against the real imports rather than memory; tests/test_docs_are_honest.py
+# keeps it that way.
+playwright
+Pillow                # tests/verify_no_regression.py compares screenshots; tools/ reads frames
+ruff>=0.16            # the error checker — see tests/test_no_broken_references.py
+
+# ── NOT INSTALLED BY THIS FILE, ON PURPOSE ───────────────────────────────────────────────────
+#
+# The local media-making scripts import torch, torchvision, diffusers, transformers and numpy.
+# They are deliberately left out: together they are several gigabytes and they pull a CUDA build
+# nothing here can use. This app drives a website — it does not generate anything locally, and it
+# runs on an ordinary laptop with no graphics card.
+#
+# Those scripts exist to BUILD the reference media pools in media_upload/ and reference_images/.
+# Those pools are NOT in git — they are gitignored, because they are hundreds of megabytes of
+# photos, portraits, clips and audio. A fresh checkout does not have them, and every upload path
+# degrades quietly without them, so a clean clone needs them regenerated or copied in. You need
+# this if you are making a new set:
+#
+#     pip install torch torchvision diffusers transformers numpy imageio
+#
+# generate_image.py, pipeline_zero123plus.py, tools/generate_multiview_sets.py
+#
+# And the optional MCP bridge (playwright_mcp_server.py) needs:
+#
+#     pip install mcp

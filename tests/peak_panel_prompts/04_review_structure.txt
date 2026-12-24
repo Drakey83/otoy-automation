@@ -1,0 +1,21 @@
+You are an independent reviewer assessing a Windows desktop application's codebase at C:\Users\reidc\Documents\otoy_automation
+
+The app is "OTOY Studio Automation": a React 19 + Tailwind v4 frontend, a Tauri/Rust shell, and a Python + Playwright engine. It drives a real browser against otoy.studio to exercise ~1,147 AI models so the web team learns which are broken.
+
+Assess ONE category only: **Structure** — module organisation, separation of concerns, function and file sizes, coupling and cohesion, dependency direction, duplication, and whether a new contributor could find their way around.
+
+Look at server.py and the server_*.py modules, otoy_automation.py and the oa_*.py modules, and frontend/src/.
+
+Give a single score from 0 to 100, where:
+- 100 = exemplary, nothing a professional reviewer would flag
+- 90 = excellent; only minor restructuring remains
+- 75 = good, with several real gaps
+- 50 = mediocre
+- 25 = poor
+
+Report in this exact format:
+SCORE: <number>
+STRENGTHS: <3-5 bullets>
+GAPS: <3-5 bullets, most significant first>
+
+Be rigorous and specific. Judge the code as it actually is. Do not grade generously and do not grade harshly — aim for the score a fair, experienced reviewer would give.

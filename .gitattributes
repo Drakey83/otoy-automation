@@ -1,0 +1,14 @@
+# Windows batch files MUST keep CRLF line endings.
+#
+# cmd.exe seeks by byte offset when it hits a label or a `goto`, and on an LF-only file it
+# lands mid-line. The symptom is not an error you can read: the script appears to run, but
+# every line from that point is executed with its first few characters missing —
+# "'ebuilds' is not recognized as an internal or external command" from a REM line. Saved
+# LF-only, build_shell.bat failed exactly that way and then reported the honest-looking but
+# completely wrong "Need the Rust toolchain?".
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# NSIS reads the installer script as CRLF too.
+*.nsi text eol=crlf
+*.nsh text eol=crlf

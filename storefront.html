@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OTOY Model Storefront</title>
+<style>
+:root {
+  --ground:    #07070f;
+  --surface:   #0d0d1a;
+  --surface2:  #111120;
+  --border:    #1e1e32;
+  --border2:   #2a2a42;
+  --text:      #dde1f0;
+  --text-dim:  #6b7099;
+  --text-faint:#363850;
+  --accent:    #f59e0b;
+  --indigo:    #818cf8;
+  --indigo-dim:#2d3178;
+  --c-t2i:     #60a5fa;
+  --c-i2i:     #a78bfa;
+  --c-t2v:     #34d399;
+  --c-i2v:     #fb923c;
+  --ok:        #34d399;
+  --ok-dim:    #0d3322;
+  --fail:      #f87171;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--ground);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.04) 2px,
+    rgba(0,0,0,0.04) 4px
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.logo-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.logo-mark svg { width: 44px; height: 62px; }
+
+.header-titles { flex: 1; }
+.header-label {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 2px;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+.header-title { font-size: 20px; font-weight: 300; letter-spacing: 0.03em; }
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text-dim);
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  font-weight: 500;
+}
+.nav-pill:hover { border-color: var(--indigo); color: var(--indigo); }
+.nav-pill svg { width: 12px; height: 12px; }
+
+/* ── Controls bar ── */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
+.controls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 0 0 220px;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 13px;
+  height: 13px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 7px 10px 7px 30px;
+  border-radius: 6px;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus { border-color: var(--indigo); }
+.search-input::placeholder { color: var(--text-faint); }
+
+.sep { width: 1px; height: 20px; background: var(--border2); flex-shrink: 0; margin: 0 4px; }
+
+.filter-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text-dim);
+  padding: 5px 11px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  letter-spacing: 0.04em;
+}
+.filter-btn:hover { border-color: var(--text-dim); color: var(--text); }
+.filter-btn.f-active-ALL      { border-color: var(--accent); color: var(--accent); background: rgba(245,158,11,0.08); }
+.filter-btn.f-active-SELECTED { border-color: var(--ok);    color: var(--ok);    background: rgba(52,211,153,0.08); }
+.filter-btn.f-active-T2I { border-color: var(--c-t2i); color: var(--c-t2i); background: rgba(96,165,250,0.08); }
+.filter-btn.f-active-I2I { border-color: var(--c-i2i); color: var(--c-i2i); background: rgba(167,139,250,0.08); }
+.filter-btn.f-active-T2V { border-color: var(--c-t2v); color: var(--c-t2v); background: rgba(52,211,153,0.08); }
+.filter-btn.f-active-I2V { border-color: var(--c-i2v); color: var(--c-i2v); background: rgba(251,146,60,0.08); }
+
+.action-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text-dim);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.action-btn:hover { border-color: var(--text-dim); color: var(--text); }
+
+
+.btn-update {
+  background: rgba(129,140,248,0.08);
+  border-color: rgba(129,140,248,0.4);
+  color: var(--indigo);
+  border-radius: 6px 0 0 6px;
+}
+.btn-update:hover { background: rgba(129,140,248,0.18); }
+.btn-update.running {
+  border-color: rgba(245,158,11,0.4);
+  color: var(--accent);
+  background: rgba(245,158,11,0.08);
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Split button — dropdown arrow */
+.split-btn { position: relative; display: flex; }
+.btn-arrow {
+  background: rgba(129,140,248,0.08);
+  border: 1px solid rgba(129,140,248,0.4);
+  border-left: 1px solid rgba(129,140,248,0.2);
+  color: var(--indigo);
+  border-radius: 0 6px 6px 0;
+  padding: 0 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.15s;
+}
+.btn-arrow:hover { background: rgba(129,140,248,0.22); }
+.btn-arrow svg { width: 10px; height: 10px; transition: transform 0.2s; }
+.split-btn.open .btn-arrow svg { transform: rotate(180deg); }
+
+.split-dropdown {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  min-width: 190px;
+  z-index: 300;
+  display: none;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.split-dropdown.open { display: block; }
+
+.split-dd-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #ef4444;
+  letter-spacing: 0.01em;
+  transition: background 0.12s;
+}
+.split-dd-item:hover { background: rgba(239,68,68,0.1); }
+.split-dd-item svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+/* Confirmation modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(5px);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal-card {
+  background: var(--surface);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 12px;
+  padding: 30px 32px;
+  max-width: 440px;
+  width: 90%;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+}
+.modal-icon { font-size: 26px; margin-bottom: 14px; }
+.modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.modal-body {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+.modal-body strong { color: #ef4444; font-weight: 600; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.modal-cancel-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text-dim);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.modal-cancel-btn:hover { border-color: var(--text-dim); color: var(--text); }
+.modal-confirm-btn {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.4);
+  color: #ef4444;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.modal-confirm-btn:hover { background: #ef4444; color: var(--ground); }
+.btn-cancel-discovery {
+  background: rgba(239,68,68,0.08);
+  border-color: rgba(239,68,68,0.4);
+  color: #ef4444;
+}
+.btn-cancel-discovery.hidden { display: none; }
+.btn-cancel-discovery:hover { background: #ef4444; color: var(--ground); border-color: #ef4444; }
+.btn-cancel-discovery.stopping { opacity: 0.5; pointer-events: none; }
+
+.stats {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  white-space: nowrap;
+}
+
+/* ── Model grid ── */
+.category-title {
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.section-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+.model-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-auto-rows: 92px;
+  gap: 6px;
+}
+
+/* Inactive card — dimmed, "unlit" */
+.model-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, background 0.2s, opacity 0.2s, box-shadow 0.2s;
+  opacity: 0.32;
+}
+.model-card:hover {
+  opacity: 0.65;
+  border-color: var(--border2);
+}
+
+/* Active card — "illuminated" with type-colored border glow */
+.model-card.active {
+  opacity: 1;
+  background: var(--surface2);
+  border-color: var(--card-color, var(--border2));
+  box-shadow: 0 0 0 1px var(--card-color, var(--border2)),
+              0 0 16px color-mix(in srgb, var(--card-color, var(--border2)) 25%, transparent),
+              0 2px 12px rgba(0,0,0,0.4);
+}
+
+/* Type-colored left accent bar — driven by JS via --card-color */
+.model-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 8px 0 0 8px;
+  background: var(--border2);
+  transition: background 0.2s;
+}
+.model-card.active::before { background: var(--card-color, var(--border2)); }
+
+.check-mark { display: none; }
+
+.type-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  margin-bottom: 7px;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+.type-T2I { background: rgba(96,165,250,0.12); color: var(--c-t2i); }
+.type-I2I { background: rgba(167,139,250,0.12); color: var(--c-i2i); }
+.type-T2V { background: rgba(52,211,153,0.12); color: var(--c-t2v); }
+.type-I2V { background: rgba(251,146,60,0.12);  color: var(--c-i2v); }
+
+.card-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 5px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.card-meta {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+/* ── Discovery results modal ── */
+.disco-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  z-index: 700;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.disco-overlay.open { opacity: 1; pointer-events: all; }
+.disco-card {
+  background: var(--surface);
+  border: 1px solid rgba(52,211,153,0.3);
+  border-radius: 14px;
+  padding: 30px 32px 24px;
+  max-width: 500px; width: 92%;
+  box-shadow: 0 0 0 1px rgba(52,211,153,0.12), 0 24px 64px rgba(0,0,0,0.6);
+}
+.disco-emoji { font-size: 36px; margin-bottom: 10px; }
+.disco-headline {
+  font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px;
+}
+.disco-sub {
+  font-size: 13px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.5;
+}
+.disco-count {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3);
+  color: var(--ok); border-radius: 20px; padding: 4px 12px;
+  font-size: 12px; font-weight: 700; margin-bottom: 14px;
+  font-family: 'SF Mono','Fira Code','Cascadia Code',monospace;
+}
+.disco-list {
+  max-height: 260px; overflow-y: auto;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 20px;
+}
+.disco-list::-webkit-scrollbar { width: 5px; }
+.disco-list::-webkit-scrollbar-track { background: transparent; }
+.disco-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+.disco-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-bottom: 1px solid var(--border);
+  font-size: 12px; color: var(--text);
+}
+.disco-item:last-child { border-bottom: none; }
+.disco-item-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.06em;
+  padding: 2px 5px; border-radius: 3px; flex-shrink: 0;
+  font-family: 'SF Mono','Fira Code','Cascadia Code',monospace;
+}
+.disco-item-name { flex: 1; line-height: 1.3; }
+.disco-close-btn {
+  width: 100%; background: rgba(52,211,153,0.1);
+  border: 1px solid rgba(52,211,153,0.35); color: var(--ok);
+  padding: 9px 0; border-radius: 7px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.disco-close-btn:hover { background: var(--ok); color: var(--ground); border-color: var(--ok); }
+
+/* ── Sync success modal stats grid ── */
+.sync-card { border-color: rgba(129,140,248,0.3); box-shadow: 0 0 0 1px rgba(129,140,248,0.12), 0 24px 64px rgba(0,0,0,0.6); }
+.sync-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 10px; margin-bottom: 20px;
+}
+.sync-stat {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 12px 8px;
+}
+.sync-stat-icon { font-size: 18px; line-height: 1; }
+.sync-stat-val {
+  font-size: 22px; font-weight: 700; color: var(--text);
+  font-family: 'SF Mono','Fira Code','Cascadia Code',monospace;
+}
+.sync-stat-label { font-size: 10px; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+.sync-close-btn {
+  width: 100%; background: rgba(129,140,248,0.1);
+  border: 1px solid rgba(129,140,248,0.35); color: var(--indigo);
+  padding: 9px 0; border-radius: 7px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.sync-close-btn:hover { background: var(--indigo); color: var(--ground); border-color: var(--indigo); }
+
+/* ── Delete selected button ── */
+.btn-delete-confirm {
+  background: rgba(248,113,113,0.1);
+  border: 1px solid rgba(248,113,113,0.4);
+  color: var(--fail);
+  padding: 6px 13px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: none;
+}
+.btn-delete-confirm.visible { display: inline-flex; align-items: center; gap: 5px; }
+.btn-delete-confirm:hover { background: var(--fail); color: var(--ground); border-color: var(--fail); }
+
+/* Card checkbox — hover-reveal (Google Drive style) */
+.card-cb {
+  position: absolute;
+  top: 8px; left: 10px;
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  background: rgba(13,13,16,0.7);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, border-color 0.15s, background 0.15s, color 0.15s;
+  cursor: pointer;
+  flex-shrink: 0;
+  z-index: 2;
+}
+/* Hover reveals the checkbox */
+.model-card:hover .card-cb { opacity: 1; pointer-events: all; }
+/* ── Heart / My Favorites toggle on each card ── */
+.heart-btn {
+  position: absolute;
+  top: 6px; right: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-faint);
+  opacity: 0;
+  padding: 2px 3px;
+  line-height: 1;
+  z-index: 2;
+  border-radius: 4px;
+  transition: opacity 0.15s, color 0.15s, transform 0.1s;
+}
+.model-card:hover .heart-btn { opacity: 1; }
+.heart-btn.active { opacity: 1 !important; color: #f87171; }
+.heart-btn.active:hover { color: #ef4444; transform: scale(1.2); }
+.heart-btn:not(.active):hover { color: var(--text); transform: scale(1.1); }
+
+/* My Favorites group card icon color */
+.group-icon-my-fav { color: #f87171; }
+
+/* ── Info tooltip on group cards ── */
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+  color: var(--text-faint);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  width: 14px; height: 14px;
+  flex-shrink: 0;
+  line-height: 1;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.info-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text);
+  width: 220px;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  line-height: 1.5;
+}
+.info-tip:hover::after { opacity: 1; }
+
+/* When a card is checked: red border so you can see it without hovering */
+.model-card.user-checked {
+  border-color: var(--fail) !important;
+  box-shadow: 0 0 0 1px var(--fail), 0 0 10px rgba(248,113,113,0.15) !important;
+}
+.model-card.user-checked::before { background: var(--fail) !important; }
+/* On hover over a checked card: checkbox shows as filled ✓ */
+.model-card.user-checked:hover .card-cb {
+  border-color: var(--fail);
+  background: var(--fail);
+  color: #fff;
+}
+
+/* ── Delete confirmation modal ── */
+.del-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.del-modal-overlay.open { opacity: 1; pointer-events: all; }
+.del-modal-card {
+  background: var(--surface);
+  border: 1px solid rgba(248,113,113,0.25);
+  border-radius: 12px;
+  padding: 28px 30px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+}
+.del-modal-icon { font-size: 24px; margin-bottom: 12px; }
+.del-modal-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.del-modal-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fail);
+  font-family: 'SF Mono','Fira Code','Cascadia Code',monospace;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-bottom: 12px;
+  word-break: break-word;
+}
+.del-modal-body { font-size: 13px; color: var(--text-dim); line-height: 1.65; margin-bottom: 22px; }
+.del-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.del-cancel-btn {
+  background: var(--surface2); border: 1px solid var(--border2);
+  color: var(--text-dim); padding: 8px 16px; border-radius: 6px;
+  font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+}
+.del-cancel-btn:hover { border-color: var(--text-dim); color: var(--text); }
+.del-confirm-btn {
+  background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.4);
+  color: var(--fail); padding: 8px 16px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.del-confirm-btn:hover { background: var(--fail); color: var(--ground); border-color: var(--fail); }
+
+/* ── Empty / loading states ── */
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--text-faint);
+}
+.empty h2 { font-size: 18px; font-weight: 400; margin-bottom: 10px; color: var(--text-dim); }
+.empty p  { font-size: 13px; line-height: 1.7; color: var(--text-faint); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--surface2);
+  border: 1px solid rgba(52,211,153,0.4);
+  color: var(--ok);
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  z-index: 2000;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.error { border-color: rgba(248,113,113,0.4); color: var(--fail); }
+
+/* ── Groups panel ── */
+.groups-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
+.groups-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+.groups-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-family: 'SF Mono','Fira Code','Cascadia Code',monospace;
+  font-weight: 600;
+  flex: 1;
+}
+.sync-btn {
+  background: rgba(129,140,248,0.08);
+  border: 1px solid rgba(129,140,248,0.4);
+  color: var(--indigo);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sync-btn:hover { background: rgba(129,140,248,0.18); }
+.sync-btn.running {
+  border-color: rgba(245,158,11,0.4);
+  color: var(--accent);
+  background: rgba(245,158,11,0.08);
+  cursor: default;
+  pointer-events: none;
+}
+.btn-cancel-sync {
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.4);
+  color: #ef4444;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-cancel-sync.hidden { display: none; }
+.btn-cancel-sync:hover { background: #ef4444; color: var(--ground); border-color: #ef4444; }
+.groups-row {
+  display: flex;
+  gap: 10px;
+}
+.group-card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 9px 14px;
+}
+.group-icon { font-size: 15px; flex-shrink: 0; }
+.group-name { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+.group-count {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'SF Mono','Fira Code','Cascadia Code',monospace;
+  white-space: nowrap;
+}
+.group-unsynced { color: var(--text-faint); font-style: italic; }
+.replace-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text-dim);
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.replace-btn:hover { border-color: var(--accent); color: var(--accent); }
+.replace-btn:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 100 140" fill="none">
+        <defs><mask id="lm"><rect width="100" height="100" fill="white"/><circle cx="50" cy="50" r="27" fill="black"/></mask></defs>
+        <rect x="16" y="16" width="68" height="68" rx="10" transform="rotate(45 50 50)" fill="#f59e0b" mask="url(#lm)"/>
+        <circle cx="50" cy="50" r="13" fill="#f59e0b"/>
+        <text x="50" y="128" text-anchor="middle" fill="#f59e0b" font-family="'SF Mono','Fira Code',monospace" font-size="22" font-weight="700" letter-spacing="5">OTOY</text>
+      </svg>
+    </div>
+    <div class="header-titles">
+      <div class="header-label">OTOY · Model Catalog</div>
+      <div class="header-title">Storefront</div>
+    </div>
+    <a href="dashboard.html" class="nav-pill">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M10 6H2M5 9L2 6l3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Dashboard
+    </a>
+  </header>
+
+  <!-- Controls -->
+  <div class="controls">
+    <!-- Row 1: search + filters | select actions on right -->
+    <div class="controls-row">
+      <div class="search-wrap">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="6" cy="6" r="4.5"/><path d="M10 10l2.5 2.5" stroke-linecap="round"/>
+        </svg>
+        <input type="text" class="search-input" id="search" placeholder="Search models…" oninput="applyFilters()">
+      </div>
+
+      <div class="sep"></div>
+
+      <div id="filter-btns" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button class="filter-btn f-active-ALL" data-f="ALL" onclick="setFilter(this)">ALL</button>
+      </div>
+
+      <button type="button" class="action-btn" style="margin-left:auto;" onclick="selectAll()">Queue All</button>
+      <button type="button" class="action-btn" onclick="selectNone()">Dequeue All</button>
+
+      <div class="sep"></div>
+
+      <button type="button" class="btn-delete-confirm" id="deleteConfirmBtn" onclick="showBatchDeleteConfirm()">
+        🗑 Delete Selected
+      </button>
+    </div>
+
+    <!-- Row 2: update left | stats right -->
+    <div class="controls-row">
+      <div class="split-btn" id="splitUpdateBtn">
+        <button class="action-btn btn-update" id="updateBtn" onclick="runDiscovery()">Update New Models</button>
+        <button class="btn-arrow" id="updateArrow" onclick="toggleDropdown(event)" title="More options">
+          <svg viewBox="0 0 10 10" fill="none"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="split-dropdown" id="splitDropdown">
+          <div class="split-dd-item" onclick="showFullRefreshConfirm()">
+            <svg viewBox="0 0 14 14" fill="none">
+              <path d="M2.5 7a4.5 4.5 0 108.5-2M11 2l-.5 2.5-2.5-.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Update All Models
+          </div>
+        </div>
+      </div>
+
+      <button class="action-btn btn-cancel-discovery hidden" id="cancelDiscoveryBtn" onclick="cancelDiscovery()">Cancel</button>
+
+      <span class="stats" id="stats" style="margin-left:auto;"></span>
+    </div>
+  </div>
+
+  <!-- Groups panel -->
+  <div class="groups-panel">
+    <div class="groups-header">
+      <span class="groups-label">Quick Groups</span>
+      <button type="button" class="sync-btn" id="syncBtn" onclick="syncPopularFavorites()">Sync Popular &amp; Favorites</button>
+      <button type="button" class="btn-cancel-sync hidden" id="cancelSyncBtn" onclick="cancelSync()">Cancel</button>
+    </div>
+    <div class="groups-row">
+      <div class="group-card">
+        <span class="group-icon">★</span>
+        <span class="group-name">Popular</span>
+        <span class="info-tip" data-tip="Models trending on the platform based on usage. Updated by 'Sync Popular &amp; Favorites'.">i</span>
+        <span class="group-count" id="popularCount"><span class="group-unsynced">not synced</span></span>
+        <button class="replace-btn" id="popularReplaceBtn" onclick="replaceQueueWith('popular')" disabled>Replace Queue</button>
+      </div>
+      <div class="group-card">
+        <span class="group-icon">♥</span>
+        <span class="group-name">Favorites</span>
+        <span class="info-tip" data-tip="Models you've starred on OTOY Studio. Updated by 'Sync Popular &amp; Favorites'.">i</span>
+        <span class="group-count" id="favoritesCount"><span class="group-unsynced">not synced</span></span>
+        <button class="replace-btn" id="favoritesReplaceBtn" onclick="replaceQueueWith('favorited')" disabled>Replace Queue</button>
+      </div>
+      <div class="group-card">
+        <span class="group-icon-my-fav group-icon">♥</span>
+        <span class="group-name">My Favorites</span>
+        <span class="info-tip" data-tip="Your own personal list. Toggle models with the ♥ on each card. Never changed by Sync.">i</span>
+        <span class="group-count" id="myFavCount">0 models</span>
+        <button class="replace-btn" id="myFavReplaceBtn" onclick="replaceQueueWith('my_favorites')" disabled>Replace Queue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  <div class="category-title" id="category-title">All Models</div>
+  <div class="section-label" id="section-label">Models</div>
+  <div class="model-grid" id="model-grid"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Discovery results announcement modal -->
+<div class="disco-overlay" id="discoModal">
+  <div class="disco-card" onclick="event.stopPropagation()">
+    <div class="disco-emoji" id="discoEmoji">🎉</div>
+    <div class="disco-headline" id="discoHeadline">New models discovered!</div>
+    <div class="disco-sub" id="discoSub">We found these new models and catalogued all of their settings!</div>
+    <div class="disco-count" id="discoCount"></div>
+    <div class="disco-list" id="discoList"></div>
+    <button type="button" class="disco-close-btn" onclick="closeDiscoModal()">Got it!</button>
+  </div>
+</div>
+
+<!-- Sync complete modal -->
+<div class="disco-overlay" id="syncModal" onclick="closeSyncModal()">
+  <div class="disco-card sync-card" onclick="event.stopPropagation()">
+    <div class="disco-emoji">✅</div>
+    <div class="disco-headline">Sync Complete</div>
+    <div class="disco-sub">Popular &amp; Favorites updated from OTOY Studio.</div>
+    <div class="sync-stats" id="syncModalStats"></div>
+    <button type="button" class="sync-close-btn" onclick="closeSyncModal()">Got it!</button>
+  </div>
+</div>
+
+<!-- Batch delete confirmation modal -->
+<div class="del-modal-overlay" id="batchDelModal">
+  <div class="del-modal-card" onclick="event.stopPropagation()">
+    <div class="del-modal-icon">🗑</div>
+    <div class="del-modal-title">Delete these models permanently?</div>
+    <div class="del-modal-name" id="batchDelCount"></div>
+    <div class="disco-list" id="batchDelList" style="margin-bottom:14px;max-height:220px;"></div>
+    <div class="del-modal-body" style="margin-bottom:16px;">
+      These models will be <strong style="color:var(--fail)">removed from your catalog forever</strong> and from the dashboard queue. Run <strong>Update New Models</strong> to rediscover them.
+    </div>
+    <div class="del-modal-actions">
+      <button type="button" class="del-cancel-btn" onclick="document.getElementById('batchDelModal').classList.remove('open')">Cancel</button>
+      <button type="button" class="del-confirm-btn" onclick="confirmBatchDelete()">Delete Forever</button>
+    </div>
+  </div>
+</div>
+
+<!-- Single-model delete confirmation modal -->
+<div class="del-modal-overlay" id="delModal">
+  <div class="del-modal-card" onclick="event.stopPropagation()">
+    <div class="del-modal-icon">🗑</div>
+    <div class="del-modal-title">Delete model permanently?</div>
+    <div class="del-modal-name" id="delModalName"></div>
+    <div class="del-modal-body">
+      This model will be <strong style="color:var(--fail)">removed from your catalog forever</strong> until you rediscover it using <strong>Update New Models</strong> or <strong>Update All Models</strong>.<br><br>
+      It will also be removed from the dashboard queue immediately.
+    </div>
+    <div class="del-modal-actions">
+      <button type="button" class="del-cancel-btn" onclick="closeDelModal()">Cancel</button>
+      <button type="button" class="del-confirm-btn" id="delConfirmBtn" onclick="confirmDelete()">Delete Forever</button>
+    </div>
+  </div>
+</div>
+
+<!-- Full-refresh confirmation modal -->
+<div class="modal-overlay" id="fullRefreshModal" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-icon">⚠</div>
+    <div class="modal-title">Update All Models?</div>
+    <div class="modal-body">
+      <strong>Everything gets wiped</strong> — all discovered models, their settings, and your active selection — then re-scanned from scratch. This cannot be undone.<br><br>
+      With 1000+ models across 8 categories, expect the scan to take <strong>60–90 minutes</strong> in a new browser window. Don't close it until it finishes.
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel-btn" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm-btn" onclick="confirmFullRefresh()">Yes, wipe &amp; re-scan everything</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let allModels    = [];
+let activeNames  = new Set();
+let currentFilter = 'ALL';
+let selectionDirty = false; // true when user has unsaved local changes
+let pendingDeleteName   = null;
+let preDiscoveryNames  = null;
+let wasDiscoveryRunning = sessionStorage.getItem('discoveryRunning') === '1';
+let checkedNames        = new Set(); // names user-checked (hover checkbox)
+
+// Colours for known types; unknown types get a generated hue
+const TYPE_COLORS = {
+  T2I:  '#60a5fa',
+  I2I:  '#a78bfa',
+  T2V:  '#34d399',
+  I2V:  '#fb923c',
+  V2V:  '#22d3ee',
+  I23D: '#facc15',
+  T2A:  '#f472b6',
+  A2A:  '#e879f9',
+};
+function typeColor(t) {
+  if (TYPE_COLORS[t]) return TYPE_COLORS[t];
+  // Hash the type string to a hue so unknown types get a consistent colour
+  let h = 0;
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
+  return `hsl(${h},70%,65%)`;
+}
+
+const TYPE_NAMES = {
+  'T2I':  'Text to Image',
+  'I2I':  'Image to Image',
+  'T2V':  'Text to Video',
+  'I2V':  'Image to Video',
+  'V2V':  'Video to Video',
+  'I23D': 'Image to 3D',
+  'T2A':  'Text to Audio',
+  'A2A':  'Audio to Audio',
+};
+
+function buildFilterButtons(types) {
+  const wrap = document.getElementById('filter-btns');
+  wrap.innerHTML = '<button class="filter-btn f-active-ALL" data-f="ALL" onclick="setFilter(this)">ALL</button>';
+  for (const t of types) {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.dataset.f = t;
+    btn.textContent = t;
+    btn.onclick = function() { setFilter(this); };
+    wrap.appendChild(btn);
+  }
+  const selBtn = document.createElement('button');
+  selBtn.className = 'filter-btn';
+  selBtn.dataset.f = 'SELECTED';
+  selBtn.textContent = 'SELECTED';
+  selBtn.onclick = function() { setFilter(this); };
+  wrap.appendChild(selBtn);
+}
+
+async function load(preserveSelection = false) {
+  try {
+    const res = await fetch('models_discovered.json?' + Date.now());
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const newModels = data.models || [];
+
+    // Guard: never replace a healthy model list with an empty one.
+    // This can happen during a brief file-write race on the server.
+    if (newModels.length === 0 && allModels.length > 0) return;
+
+    if (preserveSelection && selectionDirty) {
+      // Poll-triggered reload: keep the user's in-memory selection, only add newly discovered models
+      const existingNames = new Set(allModels.map(m => m.name));
+      allModels = newModels;
+      for (const m of newModels) {
+        if (!existingNames.has(m.name) && m.active) activeNames.add(m.name);
+      }
+    } else {
+      allModels = newModels;
+      activeNames = new Set(allModels.filter(m => m.active).map(m => m.name));
+      selectionDirty = false;
+    }
+
+    // Build filter buttons from actual types present in the data
+    const TYPE_ORDER = ['T2I','I2I','T2V','I2V','V2V','I23D','T2A','A2A'];
+    const types = [...new Set(allModels.map(m => m.type).filter(Boolean))]
+      .sort((a, b) => {
+        const ai = TYPE_ORDER.indexOf(a), bi = TYPE_ORDER.indexOf(b);
+        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+      });
+    buildFilterButtons(types);
+
+    applyFilters();
+    updateGroupCounts();
+    // Load My Favorites (separate file, survives every sync)
+    try {
+      const mfRes = await fetch('my_favorites.json?' + Date.now());
+      if (mfRes.ok) {
+        const mfData = await mfRes.json();
+        _myFavoriteNames = new Set(Array.isArray(mfData) ? mfData : []);
+        updateMyFavCount();
+      }
+    } catch {}
+  } catch {
+    document.getElementById('model-grid').innerHTML = `
+      <div class="empty">
+        <h2>No models discovered yet</h2>
+        <p>Click <strong>Update New Models</strong> above to scan the site.<br>
+        This opens a browser window and goes through all models automatically.<br>
+        The first scan may take 45–60 minutes for 700+ models.</p>
+      </div>`;
+    updateStats();
+  }
+}
+
+function setFilter(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.className = 'filter-btn';
+    b.style.borderColor = b.style.color = b.style.background = '';
+  });
+  const f = btn.dataset.f;
+  if (f === 'ALL') {
+    btn.classList.add('f-active-ALL');
+  } else if (f === 'SELECTED') {
+    btn.classList.add('f-active-SELECTED');
+  } else {
+    btn.style.borderColor = typeColor(f);
+    btn.style.color = typeColor(f);
+    btn.style.background = typeColor(f) + '18';
+  }
+  currentFilter = f;
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const filtered = allModels.filter(m => {
+    if (currentFilter === 'SELECTED') return activeNames.has(m.name) && (!q || m.name.toLowerCase().includes(q));
+    const matchType   = currentFilter === 'ALL' || m.type === currentFilter;
+    const matchSearch = !q || m.name.toLowerCase().includes(q);
+    return matchType && matchSearch;
+  });
+  const titleEl = document.getElementById('category-title');
+  if (currentFilter === 'ALL') titleEl.textContent = 'All Models';
+  else if (currentFilter === 'SELECTED') titleEl.textContent = 'Selected';
+  else titleEl.textContent = TYPE_NAMES[currentFilter] || currentFilter;
+  document.getElementById('section-label').textContent = 'Models';
+  renderGrid(filtered);
+}
+
+function renderGrid(models) {
+  const grid = document.getElementById('model-grid');
+
+  if (!models.length) {
+    grid.innerHTML = '<div class="empty"><h2>No models match</h2><p>Try a different search or filter.</p></div>';
+    updateStats();
+    return;
+  }
+
+  // Active cards top (in selection/insertion order), inactive alphabetical below
+  const activeOrder = [...activeNames];
+  const active   = models.filter(m =>  activeNames.has(m.name))
+                         .sort((a, b) => activeOrder.indexOf(a.name) - activeOrder.indexOf(b.name));
+  const inactive = models.filter(m => !activeNames.has(m.name))
+                         .sort((a, b) => a.name.localeCompare(b.name));
+
+  function makeCard(m) {
+    const isActive  = activeNames.has(m.name);
+    const isChecked = checkedNames.has(m.name);
+    const n = (m.settings || []).length;
+    const card = document.createElement('div');
+    card.className = `model-card type-${m.type}${isActive ? ' active' : ''}${isChecked ? ' user-checked' : ''}`;
+    card.dataset.name = m.name;
+    const col = typeColor(m.type);
+    card.style.setProperty('--card-color', col);
+    const inMyFav = _myFavoriteNames.has(m.name);
+    card.innerHTML = `
+      <div class="card-cb">✓</div>
+      <button class="heart-btn${inMyFav ? ' active' : ''}" title="Toggle My Favorites">♥</button>
+      <span class="check-mark">✓</span>
+      <div><span class="type-badge" style="color:${col};background:${col}18">${m.type}</span></div>
+      <div class="card-name">${m.name}</div>
+      <div class="card-meta">${n} setting${n !== 1 ? 's' : ''} discovered</div>
+    `;
+    card.querySelector('.card-cb').addEventListener('click', e => {
+      e.stopPropagation();
+      toggleCheck(m.name, card);
+    });
+    card.querySelector('.heart-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      toggleMyFavorite(m.name, e.currentTarget);
+    });
+    card.addEventListener('click', () => toggleCard(m.name, card));
+    return card;
+  }
+
+  grid.innerHTML = '';
+  active.forEach(m => grid.appendChild(makeCard(m)));
+
+  if (active.length && inactive.length) {
+    const divider = document.createElement('div');
+    divider.className = 'grid-section-divider';
+    divider.style.cssText = 'grid-column:1/-1;height:1px;background:var(--border2);margin:4px 0;opacity:0.5;';
+    grid.appendChild(divider);
+  }
+
+  inactive.forEach(m => grid.appendChild(makeCard(m)));
+  updateStats();
+}
+
+function reorderGrid() {
+  // Move existing card DOM nodes without destroying them — avoids size flicker
+  const grid = document.getElementById('model-grid');
+  const cards = [...grid.querySelectorAll('.model-card')];
+  if (!cards.length) return;
+
+  const activeOrder = [...activeNames];
+  const active   = cards.filter(c =>  activeNames.has(c.dataset.name))
+                        .sort((a, b) => activeOrder.indexOf(a.dataset.name) - activeOrder.indexOf(b.dataset.name));
+  const inactive = cards.filter(c => !activeNames.has(c.dataset.name))
+                        .sort((a, b) => a.dataset.name.localeCompare(b.dataset.name));
+
+  // Remove old divider
+  grid.querySelectorAll('.grid-section-divider').forEach(d => d.remove());
+
+  // Reorder by appending (moves nodes, never clones)
+  active.forEach(c => grid.appendChild(c));
+
+  if (active.length && inactive.length) {
+    const divider = document.createElement('div');
+    divider.className = 'grid-section-divider';
+    divider.style.cssText = 'grid-column:1/-1;height:1px;background:var(--border2);margin:4px 0;opacity:0.5;';
+    grid.appendChild(divider);
+  }
+
+  inactive.forEach(c => grid.appendChild(c));
+
+  if (currentFilter === 'SELECTED') {
+    // Hide cards that are no longer active
+    cards.forEach(c => { c.style.display = activeNames.has(c.dataset.name) ? '' : 'none'; });
+  }
+  updateStats();
+}
+
+function toggleCard(name, card) {
+  if (activeNames.has(name)) {
+    activeNames.delete(name);
+    card.classList.remove('active');
+  } else {
+    activeNames.add(name);
+    card.classList.add('active');
+  }
+  selectionDirty = true;
+  reorderGrid();
+  scheduleAutoSave();
+}
+
+function toggleCheck(name, card) {
+  if (checkedNames.has(name)) {
+    checkedNames.delete(name);
+    card.classList.remove('user-checked');
+  } else {
+    checkedNames.add(name);
+    card.classList.add('user-checked');
+  }
+  updateDeleteBtn();
+}
+
+function clearChecked() {
+  checkedNames.clear();
+  document.querySelectorAll('.model-card.user-checked').forEach(c => c.classList.remove('user-checked'));
+  updateDeleteBtn();
+}
+
+function updateDeleteBtn() {
+  document.getElementById('deleteConfirmBtn').classList.toggle('visible', checkedNames.size > 0);
+}
+
+function selectAll() {
+  document.querySelectorAll('.model-card').forEach(c => {
+    activeNames.add(c.dataset.name);
+    c.classList.add('active');
+  });
+  reorderGrid();
+  saveSelection();
+}
+
+function selectNone() {
+  document.querySelectorAll('.model-card').forEach(c => {
+    activeNames.delete(c.dataset.name);
+    c.classList.remove('active');
+  });
+  reorderGrid();
+  saveSelection();
+}
+
+function updateStats() {
+  const shown = document.querySelectorAll('.model-card').length;
+  document.getElementById('stats').textContent =
+    `${activeNames.size} active · ${allModels.length} total${shown !== allModels.length ? ` · ${shown} shown` : ''}`;
+}
+
+let _saveTimer = null;
+function scheduleAutoSave() {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(saveSelection, 400);
+}
+
+// Flush any pending debounced save before navigating away
+window.addEventListener('beforeunload', () => {
+  if (_saveTimer) saveSelection();
+});
+
+async function saveSelection() {
+  clearTimeout(_saveTimer);
+  try {
+    const res = await fetch('/api/save-models', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: Array.from(activeNames) })
+    });
+    if (!res.ok) throw new Error('Server error');
+    selectionDirty = false;
+  } catch (e) {
+    showToast('Save failed: ' + e.message, true);
+  }
+}
+
+function setDiscoveryRunning(running) {
+  const updateBtn = document.getElementById('updateBtn');
+  const arrow     = document.getElementById('updateArrow');
+  const cancelBtn = document.getElementById('cancelDiscoveryBtn');
+  if (running) {
+    updateBtn.classList.add('running');
+    updateBtn.textContent = 'Running in new window…';
+    if (arrow) arrow.style.display = 'none';
+    if (!cancelBtn.classList.contains('stopping')) {
+      cancelBtn.classList.remove('hidden');
+      cancelBtn.textContent = 'Cancel';
+    }
+  } else {
+    updateBtn.classList.remove('running');
+    updateBtn.textContent = 'Update New Models';
+    if (arrow) arrow.style.display = '';
+    cancelBtn.classList.remove('stopping');
+    cancelBtn.classList.add('hidden');
+    cancelBtn.textContent = 'Cancel';
+  }
+}
+
+async function pollStatus() {
+  try {
+    const res = await fetch('/api/status?' + Date.now());
+    if (!res.ok) return;
+    const s = await res.json();
+    // Server-side result file: fires on any page, no matter where you navigated
+    if (s.discovery_result) {
+      sessionStorage.removeItem('discoveryRunning');
+      await load(false);
+      preDiscoveryNames = null;
+      if (s.discovery_result.new_models > 0) {
+        // Use server-returned names so the modal works even after navigation
+        const newModels = (s.discovery_result.names || [])
+          .map(r => allModels.find(m => m.name === r.name) || r);
+        showDiscoModal(newModels, s.discovery_result.cancelled);
+      } else {
+        showToast(s.discovery_result.cancelled ? 'Discovery cancelled — no new models found' : 'Discovery complete — no new models found');
+      }
+    }
+    if (s.discovery_running) sessionStorage.setItem('discoveryRunning', '1');
+    wasDiscoveryRunning = s.discovery_running;
+    setDiscoveryRunning(s.discovery_running);
+
+    if (s.sync_result) {
+      setSyncRunning(false);
+      await load(false);
+      showSyncModal(s.sync_result);
+    }
+    setSyncRunning(s.sync_running || false);
+  } catch {}
+}
+pollStatus();
+setInterval(pollStatus, 3000);
+
+async function runDiscovery() {
+  const btn = document.getElementById('updateBtn');
+  if (btn.classList.contains('running')) return;
+  preDiscoveryNames = new Set(allModels.map(m => m.name)); // snapshot before discovery
+  setDiscoveryRunning(true);
+  try {
+    const res = await fetch('/api/run-discovery', { method: 'POST' });
+    if (!res.ok) throw new Error('Server error');
+    showToast('Discovery started — check the new console window for progress');
+    const poll = setInterval(async () => {
+      const before = allModels.length;
+      await load(true); // preserveSelection: don't overwrite unsaved user changes
+      if (allModels.length > before) showToast(`${allModels.length - before} new models found!`);
+    }, 30000);
+    setTimeout(() => clearInterval(poll), 7200000);
+  } catch (e) {
+    setDiscoveryRunning(false);
+    showToast('Could not start discovery: ' + e.message, true);
+  }
+}
+
+// ── Split-button dropdown ────────────────────────────────────────
+function toggleDropdown(e) {
+  e.stopPropagation();
+  const container = document.getElementById('splitUpdateBtn');
+  const dropdown  = document.getElementById('splitDropdown');
+  const isOpen    = container.classList.contains('open');
+  container.classList.toggle('open', !isOpen);
+  dropdown.classList.toggle('open', !isOpen);
+}
+document.addEventListener('click', () => {
+  document.getElementById('splitUpdateBtn')?.classList.remove('open');
+  document.getElementById('splitDropdown')?.classList.remove('open');
+});
+
+// ── Full-refresh modal ───────────────────────────────────────────
+function showFullRefreshConfirm() {
+  document.getElementById('splitDropdown').classList.remove('open');
+  document.getElementById('splitUpdateBtn').classList.remove('open');
+  document.getElementById('fullRefreshModal').classList.add('open');
+}
+function closeModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('fullRefreshModal').classList.remove('open');
+}
+async function confirmFullRefresh() {
+  document.getElementById('fullRefreshModal').classList.remove('open');
+  preDiscoveryNames = new Set(allModels.map(m => m.name)); // snapshot before full re-scan
+  setDiscoveryRunning(true);
+  try {
+    const res = await fetch('/api/run-discovery-full', { method: 'POST' });
+    if (!res.ok) throw new Error('Server error');
+    allModels = [];
+    renderGrid([]);
+    showToast('Full re-scan started — all previous model data has been wiped');
+    const poll = setInterval(async () => {
+      const before = allModels.length;
+      await load(true); // preserveSelection: don't overwrite unsaved user changes
+      if (allModels.length > before) showToast(`${allModels.length - before} models found so far!`);
+    }, 30000);
+    setTimeout(() => clearInterval(poll), 7200000);
+  } catch (e) {
+    setDiscoveryRunning(false);
+    showToast('Could not start full re-scan: ' + e.message, true);
+  }
+}
+
+async function cancelDiscovery() {
+  const btn = document.getElementById('cancelDiscoveryBtn');
+  btn.classList.add('stopping');
+  btn.textContent = 'Stopping…';
+  try {
+    await fetch('/api/cancel-discovery', { method: 'POST' });
+    showToast('Stop signal sent — discovery will finish the current model then exit.');
+  } catch (e) {
+    btn.classList.remove('stopping');
+    btn.textContent = 'Cancel';
+    showToast('Could not send stop signal: ' + e.message, true);
+  }
+}
+
+// ── Delete Selected ───────────────────────────────────────────────────────────
+
+function showBatchDeleteConfirm() {
+  if (checkedNames.size === 0) return;
+  const names = Array.from(checkedNames);
+  document.getElementById('batchDelCount').textContent =
+    `🗑 ${names.length} model${names.length !== 1 ? 's' : ''} will be permanently deleted`;
+  const list = document.getElementById('batchDelList');
+  list.innerHTML = names.map(n => {
+    const m = allModels.find(x => x.name === n);
+    const col = m ? typeColor(m.type || '') : '#888';
+    const type = m ? (m.type || '?') : '?';
+    return `<div class="disco-item">
+      <span class="disco-item-badge" style="color:${col};background:${col}18">${type}</span>
+      <span class="disco-item-name">${n}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('batchDelModal').classList.add('open');
+}
+
+async function confirmBatchDelete() {
+  const names = Array.from(checkedNames);
+  document.getElementById('batchDelModal').classList.remove('open');
+  try {
+    const res = await fetch('/api/delete-models', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ names })
+    });
+    if (!res.ok) throw new Error('Server error');
+    allModels = allModels.filter(m => !checkedNames.has(m.name));
+    names.forEach(n => activeNames.delete(n));
+    clearChecked();
+    applyFilters();
+    showToast(`${names.length} model${names.length !== 1 ? 's' : ''} deleted — rediscover with Update New Models`);
+  } catch (e) {
+    showToast('Delete failed: ' + e.message, true);
+  }
+}
+
+document.getElementById('batchDelModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) document.getElementById('batchDelModal').classList.remove('open');
+});
+
+// ── Discovery Results ─────────────────────────────────────────────────────────
+
+function showDiscoModal(newModels, cancelled) {
+  if (cancelled) {
+    document.getElementById('discoEmoji').textContent = '⏹️';
+    document.getElementById('discoHeadline').textContent = 'Discovery ended early';
+    document.getElementById('discoSub').textContent = 'We stopped before finishing, but here\'s what we found so far!';
+    document.getElementById('discoCount').textContent =
+      `✦ ${newModels.length} new model${newModels.length !== 1 ? 's' : ''} added`;
+  } else {
+    document.getElementById('discoEmoji').textContent = '🎉';
+    document.getElementById('discoHeadline').textContent = 'New models discovered!';
+    document.getElementById('discoSub').textContent = 'We found these new models and catalogued all of their settings!';
+    document.getElementById('discoCount').textContent =
+      `✦ ${newModels.length} new model${newModels.length !== 1 ? 's' : ''} added`;
+  }
+  const list = document.getElementById('discoList');
+  list.innerHTML = newModels.map(m => {
+    const col = typeColor(m.type || '');
+    return `<div class="disco-item">
+      <span class="disco-item-badge" style="color:${col};background:${col}18">${m.type || '?'}</span>
+      <span class="disco-item-name">${m.name}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('discoModal').classList.add('open');
+}
+
+function closeDiscoModal() {
+  document.getElementById('discoModal').classList.remove('open');
+}
+
+document.getElementById('discoModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeDiscoModal();
+});
+
+function openDelModal(name) {
+  pendingDeleteName = name;
+  document.getElementById('delModalName').textContent = name;
+  document.getElementById('delModal').classList.add('open');
+}
+
+function closeDelModal() {
+  pendingDeleteName = null;
+  document.getElementById('delModal').classList.remove('open');
+}
+
+async function confirmDelete() {
+  if (!pendingDeleteName) return;
+  const name = pendingDeleteName;
+  closeDelModal();
+  try {
+    const res = await fetch('/api/delete-model', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name })
+    });
+    if (!res.ok) throw new Error('Server error');
+    // Remove from local state
+    allModels = allModels.filter(m => m.name !== name);
+    activeNames.delete(name);
+    // Remove card from DOM directly (faster than full re-render)
+    const card = document.querySelector(`.model-card[data-name="${CSS.escape(name)}"]`);
+    if (card) card.remove();
+    updateStats();
+    if (currentFilter === 'SELECTED') applyFilters();
+    showToast(`"${name}" deleted — rediscover it with Update New Models`);
+  } catch (e) {
+    showToast('Delete failed: ' + e.message, true);
+  }
+}
+
+// Close del modal on backdrop click
+document.getElementById('delModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeDelModal();
+});
+
+function showSyncModal(r) {
+  document.getElementById('syncModalStats').innerHTML = `
+    <div class="sync-stat"><span class="sync-stat-icon">★</span><span class="sync-stat-val">${r.popular}</span><span class="sync-stat-label">Popular</span></div>
+    <div class="sync-stat"><span class="sync-stat-icon">♥</span><span class="sync-stat-val">${r.favorited}</span><span class="sync-stat-label">Favorited</span></div>
+    <div class="sync-stat"><span class="sync-stat-icon">↺</span><span class="sync-stat-val">${r.updated}</span><span class="sync-stat-label">Updated</span></div>
+    <div class="sync-stat"><span class="sync-stat-icon">⊙</span><span class="sync-stat-val">${r.total}</span><span class="sync-stat-label">Scanned</span></div>
+  `;
+  document.getElementById('syncModal').classList.add('open');
+}
+
+function closeSyncModal() {
+  document.getElementById('syncModal').classList.remove('open');
+}
+
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => { t.className = 'toast'; }, 3500);
+}
+
+load().then(() => {
+  // Show discovery modal if dashboard redirected us here with a pending result
+  const pending = sessionStorage.getItem('pendingDiscoResult');
+  if (pending) {
+    sessionStorage.removeItem('pendingDiscoResult');
+    try {
+      const result = JSON.parse(pending);
+      if (result.new_models > 0) {
+        const newModels = (result.names || [])
+          .map(r => allModels.find(m => m.name === r.name) || r);
+        showDiscoModal(newModels, result.cancelled);
+      }
+    } catch {}
+  }
+});
+
+// ── Popular & Favorites Groups ────────────────────────────────────────────────
+
+let _popularModels   = [];
+let _favoritedModels = [];
+let _myFavoriteNames = new Set();  // user's own persistent list, never touched by sync
+
+function updateGroupCounts() {
+  _popularModels   = allModels.filter(m => m.popular);
+  _favoritedModels = allModels.filter(m => m.favorited);
+
+  const hasSyncData = allModels.some(m => 'popular' in m || 'favorited' in m);
+
+  const popEl  = document.getElementById('popularCount');
+  const favEl  = document.getElementById('favoritesCount');
+  const popBtn = document.getElementById('popularReplaceBtn');
+  const favBtn = document.getElementById('favoritesReplaceBtn');
+
+  if (hasSyncData) {
+    const p = _popularModels.length;
+    const f = _favoritedModels.length;
+    popEl.textContent = `${p} model${p !== 1 ? 's' : ''}`;
+    favEl.textContent = `${f} model${f !== 1 ? 's' : ''}`;
+    popBtn.disabled = p === 0;
+    favBtn.disabled = f === 0;
+  } else {
+    popEl.innerHTML  = '<span class="group-unsynced">not synced</span>';
+    favEl.innerHTML  = '<span class="group-unsynced">not synced</span>';
+    popBtn.disabled  = true;
+    favBtn.disabled  = true;
+  }
+}
+
+function updateMyFavCount() {
+  const n = _myFavoriteNames.size;
+  document.getElementById('myFavCount').textContent = `${n} model${n !== 1 ? 's' : ''}`;
+  document.getElementById('myFavReplaceBtn').disabled = n === 0;
+}
+
+function toggleMyFavorite(name, btn) {
+  if (_myFavoriteNames.has(name)) {
+    _myFavoriteNames.delete(name);
+    btn.classList.remove('active');
+  } else {
+    _myFavoriteNames.add(name);
+    btn.classList.add('active');
+  }
+  updateMyFavCount();
+  saveMyFavorites();
+}
+
+async function saveMyFavorites() {
+  try {
+    await fetch('/api/my-favorites', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify([..._myFavoriteNames]),
+    });
+  } catch {}
+}
+
+function replaceQueueWith(group) {
+  let names;
+  if (group === 'popular') {
+    names = _popularModels.map(m => m.name);
+  } else if (group === 'favorited') {
+    names = _favoritedModels.map(m => m.name);
+  } else {
+    names = [..._myFavoriteNames];
+  }
+  const models = allModels.filter(m => names.includes(m.name));
+  if (!models.length) return;
+
+  activeNames.clear();
+  models.forEach(m => activeNames.add(m.name));
+  selectionDirty = true;
+
+  document.querySelectorAll('.model-card').forEach(c => {
+    c.classList.toggle('active', activeNames.has(c.dataset.name));
+  });
+  reorderGrid();
+  saveSelection();
+  const label = group === 'my_favorites' ? 'My Favorites' : group;
+  showToast(`Queue replaced with ${models.length} ${label} model${models.length !== 1 ? 's' : ''}`);
+}
+
+async function syncPopularFavorites() {
+  const btn = document.getElementById('syncBtn');
+  if (btn.classList.contains('running')) return;
+  setSyncRunning(true);
+  try {
+    const res = await fetch('/api/sync-popular-favorites', { method: 'POST' });
+    if (!res.ok) throw new Error('Server error');
+    const data = await res.json();
+    if (data.started === false) {
+      setSyncRunning(false);
+      showToast(data.reason === 'discovery running'
+        ? 'Discovery is running — wait for it to finish before syncing'
+        : 'Sync is already running', true);
+    } else {
+      showToast('Sync started — reading Popular & Favorites from the platform…');
+    }
+  } catch (e) {
+    setSyncRunning(false);
+    showToast('Could not start sync: ' + e.message, true);
+  }
+}
+
+async function cancelSync() {
+  try {
+    await fetch('/api/cancel-sync', { method: 'POST' });
+    showToast('Stop signal sent — sync will finish the current page then exit.');
+  } catch (e) {
+    showToast('Could not send stop signal: ' + e.message, true);
+  }
+}
+
+function setSyncRunning(running) {
+  const btn       = document.getElementById('syncBtn');
+  const cancelBtn = document.getElementById('cancelSyncBtn');
+  if (running) {
+    btn.classList.add('running');
+    btn.textContent = 'Syncing…';
+    cancelBtn.classList.remove('hidden');
+  } else {
+    btn.classList.remove('running');
+    btn.textContent = 'Sync Popular & Favorites';
+    cancelBtn.classList.add('hidden');
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,109 @@
+{
+  "url": "https://dev.example.com/video-to-video",
+  "sliders": [],
+  "buttons": [
+    {
+      "text": "933k",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "9+",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "Vintage",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "Clear",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "Sample",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "Enhance",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "580 × 452",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "960 × 960 · 5.04s",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "Image",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "Video",
+      "disabled": false,
+      "selected": true
+    },
+    {
+      "text": "Create",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "All Generations",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "All Statuses",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "Newest First",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "More actions",
+      "disabled": false,
+      "selected": false
+    },
+    {
+      "text": "Add to favorites",
+      "disabled": false,
+      "selected": false
+    }
+  ],
+  "dropdowns": [
+    {
+      "label": "Selected model: Kling Video v2.6 [Standard] Motion Control. Click to change.",
+      "currentValue": "Kling Video v2.6 [Standard] Motion ControlStandard motion‑guided video transform"
+    },
+    {
+      "label": "Filter: All Generations",
+      "currentValue": "All Generations"
+    },
+    {
+      "label": "Filter: All Statuses",
+      "currentValue": "All Statuses"
+    }
+  ],
+  "uploads": [],
+  "textareas": [
+    {
+      "placeholder": "Enter your prompt here...",
+      "maxlength": 2500
+    }
+  ],
+  "hasBrowseButton": false,
+  "browseButtonCount": 0
+}

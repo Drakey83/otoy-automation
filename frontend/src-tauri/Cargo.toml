@@ -1,0 +1,23 @@
+[package]
+name = "otoy-automation-shell"
+version = "1.12.0"
+description = "Native desktop shell for the OTOY Automation dashboard (Tauri)"
+edition = "2021"
+
+# The binary name the bundler wraps — keep in sync with tauri.conf.json productName
+[[bin]]
+name = "otoy-automation-shell"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde_json = "1"
+
+[profile.release]
+strip = true       # smaller binary
+lto = true
+codegen-units = 1
+panic = "abort"

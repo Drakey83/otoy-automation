@@ -1,0 +1,203 @@
+{
+  "url": "https://dev.example.com/audio-to-audio",
+  "picker_open": {
+    "url": "https://dev.example.com/audio-to-audio",
+    "sliders": [],
+    "buttons": [
+      {
+        "text": "933k",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "9+",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Browse Uploaded Files",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Create",
+        "disabled": true,
+        "selected": false
+      },
+      {
+        "text": "All Generations",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "All Statuses",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Newest First",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "More actions",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Close",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Uploaded Files",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Generated Media",
+        "disabled": false,
+        "selected": true
+      },
+      {
+        "text": "Your browser does not support the audio tag.Robot noises like C3PO1 week ago",
+        "disabled": false,
+        "selected": false
+      }
+    ],
+    "dropdowns": [
+      {
+        "label": "Selected model: Dia TTS (Voice clone). Click to change.",
+        "currentValue": "Dia TTS (Voice clone)Clone voices from samples and generate realistic dialogs fr"
+      },
+      {
+        "label": "Filter: All Generations",
+        "currentValue": "All Generations"
+      },
+      {
+        "label": "Filter: All Statuses",
+        "currentValue": "All Statuses"
+      }
+    ],
+    "uploads": [],
+    "textareas": [
+      {
+        "placeholder": "[S1] Hello, how are you? [S2] I'm good, thank you. [S1] What's your name? [S2] My name is Dia. [S1] Nice to meet you. [S2] Nice to meet you too.",
+        "maxlength": 1000
+      },
+      {
+        "placeholder": "[S1] Dia is an open weights text to dialogue model. [S2] You get full control over scripts and voices. [S1] Wow. Amazing. (laughs) [S2] Try it now on Fal.",
+        "maxlength": 1000
+      }
+    ],
+    "picker": {
+      "type": "toolbar",
+      "tabs": [],
+      "buttons": [
+        {
+          "text": "More actions",
+          "selected": false,
+          "role": "button"
+        }
+      ],
+      "uploads": [],
+      "hasUseButton": false,
+      "hasUploadButton": false
+    },
+    "hasBrowseButton": true,
+    "browseButtonCount": 1,
+    "browseButtonTexts": [
+      "Browse Uploaded Files"
+    ],
+    "hasInlinePicker": false
+  },
+  "after_select": {
+    "url": "https://dev.example.com/audio-to-audio",
+    "sliders": [],
+    "buttons": [
+      {
+        "text": "933k",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "9+",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "30.00 seconds",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Create",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "All Generations",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "All Statuses",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Newest First",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "More actions",
+        "disabled": false,
+        "selected": false
+      }
+    ],
+    "dropdowns": [
+      {
+        "label": "Selected model: Dia TTS (Voice clone). Click to change.",
+        "currentValue": "Dia TTS (Voice clone)Clone voices from samples and generate realistic dialogs fr"
+      },
+      {
+        "label": "Filter: All Generations",
+        "currentValue": "All Generations"
+      },
+      {
+        "label": "Filter: All Statuses",
+        "currentValue": "All Statuses"
+      }
+    ],
+    "uploads": [],
+    "textareas": [
+      {
+        "placeholder": "[S1] Hello, how are you? [S2] I'm good, thank you. [S1] What's your name? [S2] My name is Dia. [S1] Nice to meet you. [S2] Nice to meet you too.",
+        "maxlength": 1000
+      },
+      {
+        "placeholder": "[S1] Dia is an open weights text to dialogue model. [S2] You get full control over scripts and voices. [S1] Wow. Amazing. (laughs) [S2] Try it now on Fal.",
+        "maxlength": 1000
+      }
+    ],
+    "picker": {
+      "type": "toolbar",
+      "tabs": [],
+      "buttons": [
+        {
+          "text": "More actions",
+          "selected": false,
+          "role": "button"
+        }
+      ],
+      "uploads": [],
+      "hasUseButton": false,
+      "hasUploadButton": false
+    },
+    "hasBrowseButton": false,
+    "browseButtonCount": 0,
+    "browseButtonTexts": [],
+    "hasInlinePicker": false
+  }
+}

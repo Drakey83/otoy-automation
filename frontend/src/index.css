@@ -1,0 +1,1908 @@
+@import "tailwindcss";
+
+/* Theme is driven by data-theme="dark"|"light" on <html> (see useTheme),
+   not Tailwind's default .dark class / OS media query — repoint dark: at it. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ─────────────────────────────────────────────────────────────────
+   AERO GLASS DESIGN SYSTEM — Split Stage (teal)
+   Tokens live in @theme so Tailwind generates real utilities from them
+   (bg-panel, text-primary, border-line-accent, shadow-card, ...). Dark
+   values here are the defaults; [data-theme="light"] below overrides the
+   same custom properties, so utility classes never need dark:/light:
+   pairs — the swap happens at the variable, exactly like the
+   pre-Tailwind system this replaces.
+   Naming rule: token names never repeat the CSS-property word Tailwind's
+   prefix already conveys (bg-/text-/border-), or you get double-barreled
+   utilities like `bg-bg-panel`. --color-panel → bg-panel, not --color-bg-panel.
+──────────────────────────────────────────────────────────────────── */
+
+/* ── WHERE THINGS ARE. This file is 1,900 lines and had no index; the ── rules below are the
+   section marks, and these are the sections, in order (C26):
+     1. @theme — the type scale, the shape and spacing ladders, the dark colour tokens, z-order
+     2. [data-theme="light"] — the same tokens, light
+     3. Base reset and body, the typeface, the ambient aurora, the animations-off and
+        hidden-window modes, scrollbars, sheen, inputs, the keyboard focus ring
+     4. Tooltips — one bubble, its placements and variants; the portal error bubble
+     5. Card text over a picture — feathered plates, badges and pills, the title plate; the
+        off-screen-cards note (content-visibility, reverted)
+     6. Motion — the cascade, breathe, pulse and spin; the sidebar's rhythm; button press
+        feedback; the centred nav group; the progress bar; reduced motion last
+   Splitting the file was considered and declined: twenty suites in tests/ open it by name, and
+   each split is a change to every one of them for no change on screen. ─────────────────── */
+
+@theme {
+  /* ── THE TYPE SCALE ────────────────────────────────────────────────────────────────────
+     THIS BLOCK IS THE ONLY PLACE A TEXT SIZE IS DECIDED. Change a number here and it changes
+     everywhere it is used; there are no one-off sizes left in the interface to hunt down.
+
+     WHY IT EXISTS. The app had grown 23 distinct font sizes with no relationship between
+     them — 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 15, 16, 17, 18,
+     19, 20, 22, 24, 28 — each one chosen on its own at the moment it was written. Nothing
+     was individually wrong; together they were the single biggest thing holding the
+     interface's look back, and an independent review scored readability 47/100 on that
+     basis alone. A wall of near-identical sizes reads as unconsidered even when every one
+     of them is deliberate.
+
+     THE FLOOR IS THE ONE REAL CHANGE. Everything under 9px is gone. The smallest text a
+     person had to READ was 6.5px (the build stamp and the brand eyebrow), with the card
+     pills, the calendar and the edit sub-line at 8-8.5px. Below about 9px, small text stops
+     being compact and starts being a squint. Everything else moved by at most half a pixel,
+     so this pass changed the app's consistency without changing its layout — deliberately,
+     because the VALUES are a judgment call and the owner tunes them from this block.
+
+     The steps are named for their job, not their size, so re-tuning a value never leaves a
+     misleading name behind. */
+  /* ── THE SHAPE SCALE, same idea as the type scale and for the same reason. ────────────────
+     The app had SEVENTEEN distinct corner radii — 3, 4, 5, 6, 8, 9, 10, 11, 13px, plus four
+     Tailwind names and the pill — and FOURTEEN letter-spacings, every one a one-off. Each was
+     picked in the moment and each was defensible; the pile reads as unconsidered, in exactly
+     the way twenty-three font sizes did.
+
+     Named for their job, not their size, so re-tuning a value never leaves a misleading name.
+     The names deliberately avoid Tailwind's own (rounded-md, rounded-lg): redefining --radius-lg
+     would silently re-shape all seventy-one existing uses of rounded-lg, which is a repaint
+     nobody asked for hiding inside a tidy-up.
+
+     tests/test_interface_budget.py ratchets the count, so the pile cannot grow back. */
+  --radius-tight:      5px;   /* pills, badges, tiny chips */
+  --radius-control:    8px;   /* buttons, inputs, rows — the workhorse */
+  --radius-panel:     10px;   /* panels, boxes, grouped containers */
+  --radius-card:      13px;   /* the queue and catalogue cards, and their title plate */
+
+  /* ── THE SPACING LADDER, and it is the same story a third time. ───────────────────────────
+     Tailwind's own scale is built on 4px steps with one half-step at 2px, which is right for a
+     page and too coarse for this app: it is a dense automation dashboard whose controls are
+     small, so people reached past the grid constantly. The result was every whole pixel from 2
+     to 10 in use at once — 3px in eleven places, 5px in ten, 7px in eight, 9px in five, 13px in
+     five — each written as a one-off escape hatch, none of them findable, none of them shared.
+     That is not a set of accidents; a value reached for eleven times is a step. It just had no
+     name, so the twelfth person wrote 4px and nobody could tell.
+
+     So the odd pixels get named and the ladder closes. NOTHING MOVES: every value below is the
+     value that was already there, and the three strays that were exact duplicates of a Tailwind
+     step (2px = 0.5, 10px = 2.5) now say so. This is a rename, not a re-space — deliberately, so
+     it can be checked rather than eyeballed.
+
+     tests/test_interface_budget.py ratchets the count of escape hatches, so the pile cannot
+     grow back the way it did here. */
+  --spacing-hair:      3px;   /* between two stacked tiny labels; a pill's inner gap */
+  --spacing-snug:      5px;   /* badges and the most compact rows */
+  --spacing-cozy:      7px;   /* buttons, group rows, the everyday control */
+  --spacing-roomy:     9px;   /* panel headers, and rows that carry a heading */
+  --spacing-inset:    13px;   /* a panel's horizontal inset from its own edge */
+
+  /* THE SLIDING SWITCH, as one set rather than six numbers written out twice.
+     54 wide holds a 21 knob with 2px of clearance at each end, and 27 of travel is
+     exactly what carries it from one end to the other - change one without the others
+     and the knob overhangs or stops short. Both switches in the header used to declare
+     all six literals themselves, in two files, side by side in the same pill. */
+  --height-switch:      27px;
+  --width-switch:       54px;
+  --height-switch-knob: 21px;
+  --width-switch-knob:  21px;
+  --switch-travel:      27px;
+  /* LINE HEIGHT, WHICH WAS THE FOURTH AXIS AND HAD NO SCALE AT ALL.
+     Seven values shipped: three Tailwind names and four arbitraries written inline -
+     1.15, 1.3, 1.35 and 1.4. The last three are within one pixel of each other at the
+     sizes this app uses, which is the same decay every other axis here went through:
+     each addition is a hair from something that already exists and no single one looks
+     wrong. Naming them does not change a single rendered pixel; it makes the count
+     visible so tests/test_type_scale.py can hold it down. Merging the three near-
+     identical ones is a judgement about how the app should look, so it is left alone. */
+  --leading-title:  1.15;   /* the wordmark: a two-line title set tight */
+  --leading-head:   1.3;    /* the header's subtitle line */
+  --leading-card:   1.35;   /* a catalogue card's wrapped model name */
+  --leading-cell:   1.4;    /* calendar cells, where rows must not touch */
+  /* STACKING ORDER, WHICH WAS FIFTEEN MAGIC NUMBERS AND THREE COLLISIONS.
+
+     The one that actually mis-painted: a card's hover bubble was 2000 and a dialog was 1000,
+     so a bubble could paint straight over an open dialog. Two more shared a value between
+     things that are on screen at the same time - the scan bar across the bottom and the
+     compact group menu were both 900, and whichever mounted last won.
+
+     Named layers make the question answerable. Each step is a ROLE, and the gaps are wide on
+     purpose so something can be slipped between two of them without renumbering the rest. */
+  --z-raised:    10;   /* something lifted within its own card */
+  --z-sticky:    20;   /* a header or bar that stays put while its list scrolls */
+  --z-float:     30;   /* a menu hanging off a control in the page */
+  --z-chrome:   900;   /* app-level fixed furniture: the scan bar across the bottom */
+  --z-menu:     950;   /* a menu that must clear that furniture */
+  --z-dialog:  1000;   /* the overlay and its panel */
+  --z-picker:  1100;   /* a date or time picker opened from inside a dialog */
+  --z-tooltip: 1200;   /* hover bubbles - above everything they can be triggered from, and
+                          BELOW nothing, which is why this is the top of the scale */
+  /* EVERY QUEUE CARD IS THIS TALL, and the scroll depends on it.
+
+     A grid row stretches to its tallest card, and queue cards came in two content heights - 97px
+     and 107px - so rows were 122px or 132px depending on what happened to land in them. The
+     windower that decides which rows are worth building reserves space as rows x ONE measured
+     row height, because rows in a card grid are supposed to be uniform. With two heights in play
+     the reserved total disagreed with the real one, and the disagreement changed as the window
+     moved: scrolling to the bottom asked for a position the content no longer reached, so the
+     browser clamped it back. Reported as "I can't scroll to the very bottom, it goes down and
+     then pops back up".
+
+     Reserving the taller of the two makes every row identical, which is what the windower's
+     arithmetic already assumes and what a card grid should look like anyway. The badges row
+     above already reserves its own space for the same reason - this is that idea applied to the
+     card rather than to one row inside it.
+
+     tests/test_the_queue_scrolls_to_the_end.py measures the rendered rows and fails if two of
+     them ever differ again, whatever the cause. */
+  --height-qcard: 132px;
+  --tracking-label: 0.05em;   /* small bold labels that are not shouting */
+  --tracking-caps:  0.09em;   /* uppercase section headings */
+  --tracking-brand: 0.15em;   /* the wordmark, and nothing else */
+
+  --text-ui-2xs:     10px;    /* pills, badges, calendar cells, tiny uppercase labels */
+  --text-ui-xs:      11px;    /* the workhorse: card titles, status captions, log rows */
+  --text-ui-sm:      12px;    /* buttons, controls, sidebar rows */
+  --text-ui-md:    13.5px;    /* section headings, nav, modal body */
+  --text-ui-lg:      17px;    /* modal titles, page/category headings */
+  /* THE ONE STEP BELOW THE FLOOR, and it is an exception rather than a loophole.
+     The build stamp is a diagnostic marker, not text anyone reads: it exists so a UI change
+     that "didn't work" can be told apart from a window still running the old build. Promoting
+     it to the reading floor with everything else made it shout — "i really don't like that build
+     number being large" — and it was right to say so, because the floor is a rule about text
+     you have to READ, and nobody reads this one; they check it, once, when something looks
+     wrong. Same reasoning that keeps the icon glyphs off the scale.
+     Kept as a named token rather than a stray literal so the rule can permit exactly this and
+     nothing else: tests/test_type_scale.py allows this one name below the floor, fails for any
+     other, and asserts it is used in exactly one place so the exception cannot spread. */
+  --text-ui-stamp:    7px;    /* the build stamp, and nothing else */
+  /* Numerals stand apart from the text steps: they are set in the mono face with
+     tabular figures, and they are sized to be read across the room rather than in a line
+     of prose. Folding them into the text scale would drag the text steps upward for a job
+     the text steps do not do. */
+  --text-ui-num:     20px;    /* the metrics row's figures */
+  --text-ui-display: 24px;    /* the end-of-run / sync summary figures */
+  /* ICON GLYPHS ARE NOT ON THIS SCALE, and that is on purpose. A dozen sizes in the app
+     (✨ ☾ ☀ 📦 ◻ ♥ ×, the carets, the credit mark) are single characters used as icons,
+     sized by eye against the control they sit in. They are pictures, and pinning a picture
+     to a text step would resize icons to satisfy a rule about prose. They stay as literal
+     values, each one next to the glyph it sizes. */
+
+  /* Surface tones — matched 1:1 to design_final.html: --panel is the glass
+     tone for headers/sidebar/model cards; --card is the darker neutral
+     rgba(255,255,255,.04-.05) used for metrics, rows, pills, and inputs. */
+  --color-panel:        rgba(152, 210, 220, 0.12);
+  --color-card:         rgba(255, 255, 255, 0.05);
+  --color-card-hover:   rgba(152, 210, 220, 0.12);
+  --color-card-active:  rgba(45, 140, 150, 0.18);
+  --color-input:        rgba(255, 255, 255, 0.05);
+  --color-overlay:      rgba(5, 10, 14, 0.85);
+  /* THE GROUND A PILL SITS ON. The type/unpublished/cost pills were a translucent tint of their
+     own colour, so the result picture showed through both the text AND its background and the
+     two converged — measured at 1.1:1 over a dark photo, which is invisible, against 3.7:1 over
+     a bright one. That is why they were hard to read "sometimes": it was never the colour, it
+     was whatever the model happened to generate behind them.
+     Mixing the tint into an OPAQUE ground instead keeps the hue exactly as it was and makes
+     legibility independent of the picture — measured 5.0-7.1:1 on dark, mid and bright photos
+     alike. */
+  /* 75%, not solid. Fully opaque measured a flat 4.4:1 on any picture, but it hides the
+     thumbnail behind every pill — "too much of the thumbnail is being blocked out, I want the
+     user to be able to read it but also see through it".
+     Measured across a dark, mid and bright photo, the worst case at each strength is:
+       pure tint (as it was)  1.1 / 1.9 / 3.7 : unreadable on anything dark
+       0.75                   3.2 / 3.6 / 4.2 : above the 3:1 floor for small bold text
+       opaque                 4.4 / 4.4 / 4.4 : readable everywhere, sees nothing
+     0.75 is where it stops depending on luck without becoming a solid chip.
+
+     THE VALUE BELOW IS 0.65, NOT 0.75. The measurements above date from when this token backed
+     the card's pills alone. The card then pinned its own pills opaque, so for a while the base
+     value only reached pills on a PANEL - and later dropped that override again on the owner's
+     decision ("the upper badges should be as translucent as the completed badge"; see the
+     .qcard-badges note). So 0.65 is what every pill gets now, on a panel or on a picture, with
+     the contrast trade-off measured and recorded beside that rule. One number, one place (C26). */
+  --color-pill-ground:  rgba(22, 38, 46, 0.65);
+
+  /* The mockup used a single border token, rgba(185,228,232,.22), and for a while both names
+     held it — so in DARK ONLY, `border-line-strong` was byte-identical to `border-line` and the
+     sixty-one controls asking for the stronger one got nothing. Light mode had always drawn the
+     distinction (0.12 against 0.18), so it worked there and silently did not here, which is the
+     hardest kind of gap to notice.
+     The split is not decorative: plain marks the structural edges of panels and sections, strong
+     marks things you can operate — inputs, day cells, toggles, modal furniture. A control should
+     read as a control before you touch it.
+
+     AND THAT SENTENCE IS A WCAG REQUIREMENT, not a preference — which nothing here had ever
+     measured. 1.4.11 asks for 3:1 against the surface behind it for anything that identifies a
+     control or its state. Composited over the real card and panel grounds, the three operable
+     tokens were at 2.44 / 2.92 / 3.68 in dark and 1.41 / 1.82 / 2.81 in light: a light-mode text
+     input was a 1.4:1 hairline round a fill 1.04:1 from the card it sat on, so nothing about it
+     said "control" at all. The alphas below are the SMALLEST that clear 3:1 on every surface each
+     one lands on — card, panel, and an input's own fill — because these were tuned and the job is
+     to reach the floor, not to redesign them. No hue changed.
+
+     --color-line is the exception and stays quiet ON PURPOSE. It draws dividers and the outline
+     of a tooltip; 1.4.11 does not cover decoration, and raising it would put a hard edge round
+     every section for nothing. If you reach for it on something clickable, reach for -strong. */
+  --color-line:         rgba(185, 228, 232, 0.22);
+  --color-line-strong:  rgba(185, 228, 232, 0.45);
+  --color-line-accent:  rgba(111, 208, 216, 0.57);
+  --color-line-active:  rgba(111, 208, 216, 0.62);
+
+  --color-primary:      rgba(228, 250, 250, 0.95);
+  /* CARD TITLE. Its own token rather than --color-primary, because a model name sits on top of
+     a result picture and needs to hold its own against one — asked for as "a medium blue that
+     fits in with our color theme". The teal accent family is the theme, so this is that family
+     pulled toward blue: same coolness, enough hue separation from the accent that it reads as
+     a title rather than as a link. */
+  --color-card-title:   #9fd8ea;
+  --color-secondary:    rgba(196, 228, 230, 0.66);
+  --color-muted:        rgba(196, 228, 230, 0.58);
+  /* A CONTROL THAT IS SWITCHED OFF, and the fourth time this project has learned the same
+     lesson. Ten buttons faded themselves with `disabled:opacity-30/45/50/60` — four values
+     picked by eye, in the one state nothing can measure. Measured: between 1.57:1 and 2.92:1,
+     so a disabled Start button was less legible than the 2.45:1 that got --color-dim deleted.
+     Opacity is applied after the fact; no check that compares colours can see through it.
+     This is a colour, so it is checked like every other colour. Chosen at 70% of secondary,
+     which lands at 3.4:1 — over the floor a control label needs, and clearly under muted's
+     4.55:1, so it still reads as OFF rather than merely quiet. */
+  --color-disabled:     #6a8287;
+  /* THERE IS NO FOURTH RUNG BELOW THIS ONE, which is why --color-dim is gone.
+     It existed for "text that is deliberately quiet — an inactive option, a secondary figure",
+     and it was right to replace the `opacity-60` hack it came from: opacity is applied after
+     the fact and nothing measuring colours can see it, so the inactive environment buttons had
+     been sitting at 2.45:1 on the control that decides where a run spends money, unmeasured.
+     But the value that fixed the measurement climbed past the rung above it. Measured on a
+     panel, dim was 6.16:1 in dark against secondary's 5.43 — LOUDER than the step it was
+     supposed to be quieter than. The inactive environment button reads `text-dim
+     hover:text-secondary`, so hovering it made the label FADE.
+     Four named ink levels do not fit between the 4.5:1 floor and the body ink; muted already
+     sits on the floor at 4.55:1 and nothing can go under it. dim and muted were the same rung
+     wearing two names, so there is one name now. */
+
+  /* THE ONLY TWO COLOURS THAT WERE WRITTEN AS LITERALS, and both were below the floor in
+     one theme apiece — the favourite heart at 2.98:1 on a dark panel, the in-queue outline at
+     2.59:1 on a light one. One value cannot serve both grounds; that is the whole reason every
+     other colour here comes in halves. */
+  --color-favorite:     #f0426b;
+  --color-queued:       #d97706;
+
+  /* Nudged to clear 4.5:1 as ink on its OWN tinted fill - the button pairing no check
+     covered until test_contrast.py grew one. Every other use of this token only gains
+     contrast from the move, which is why it is this token rather than a new one. */
+  --color-accent:       #7bd4db;
+  --color-accent-2:     #2f8a90;
+  --color-accent-dim:   rgba(111, 208, 216, 0.25);
+
+  /* THE INK ON A FILLED STATUS CHIP, and it swaps with the theme because the FILL does.
+     Every status marker carried a hardcoded ink chosen against the dark theme — near-black on
+     the light greens and teals, white on red. In light mode those same fills invert to deep
+     colours while the ink stayed put, so three of the five markers dropped below the readable
+     floor on one theme or the other: the failed marker measured 2.77:1 in dark (white on a
+     light red) and running 2.98:1 in light. Nobody had measured them in both.
+     One token, swapped at the variable exactly like every other colour in this file, puts all
+     five markers and both edit-round markers above 3:1 in both themes — worst case 3.30:1,
+     against three failures before. Checked by tests/test_contrast.py, in both themes. */
+  --color-on-status:    #08161a;
+  --color-ok:           #4ade80;
+  /* Nudged to clear 4.5:1 as ink on its OWN tinted fill - the button pairing no check
+     covered until test_contrast.py grew one. Every other use of this token only gains
+     contrast from the move, which is why it is this token rather than a new one. */
+  --color-err:          #fa9a9a;
+  /* Amber warning — distinct from --color-err (red, failure) and
+     --color-ok/--color-pending (green, success family). Used for
+     "proceed with caution" copy, e.g. the environment Edit-URL panel. */
+  --color-warn:         #f59e0b;
+  /* Unpublished-model badge — was --color-warn (amber, too close to
+     --color-i2v's orange) then rose (too close to --color-t2v/t2a's pink).
+     A muted tan is desaturated/neutral enough to sit next to any of the
+     vivid --color-t2i…t2t type hues without reading as one of them. */
+  --color-unpublished:  #d4b896;
+  /* success 1-of-2 (tentative — generation started, not yet confirmed via
+     /history) — a pale, light version of --color-ok. Same hue family as
+     confirmed success reads as "partway there" rather than a warning/error
+     color pretending to mean success (amber was tried first and rejected —
+     it doesn't read as "success" at all, even a tentative one). */
+  --color-pending:      #bbf7d0;
+
+  /* Edit-test round's own success colors — a distinct PURPLE/PINK (fuchsia)
+     family so a glance at the sidebar/cards tells you which round (original
+     vs edit) a success color is describing, without reading the label text.
+     Deliberately NOT blue/green/cyan (too close to the accent + main success
+     family). Same light/dark pairing convention as --color-ok/--color-pending:
+     the "1 of 2" tone is the paler one, "2 of 2" the deeper one. */
+  --color-edit-ok:      #d946ef;
+  --color-edit-pending: #f0abfc;
+
+  /* Model type accent colors — the mockup's approved dark palette
+     (design_final.html .t2i…a2a dark values), previously drifted. */
+  --color-t2i:  #818cf8;
+  --color-i2i:  #a78bfa;
+  --color-t2v:  #f472b6;
+  --color-i2v:  #fb923c;
+  --color-v2v:  #22d3ee;
+  --color-i23d: #facc15;
+  --color-t2a:  #f472b6;
+  --color-a2a:  #e879f9;
+  --color-t2t:  #94a3b8;
+
+  --shadow-glow:        0 0 18px rgba(111, 208, 216, 0.30);
+  /* The danger dialog's halo. A token because it was written longhand in Modal.tsx and so
+     stayed the dark theme's red on a light ground. */
+  --shadow-danger-glow: 0 0 18px rgba(248, 113, 113, 0.28);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(180, 230, 232, 0.08) inset;
+  --shadow-card-active: 0 0 0 1px rgba(111, 208, 216, 0.55), 0 4px 28px rgba(111, 208, 216, 0.20), 0 1px 0 rgba(200, 240, 240, 0.12) inset;
+  --shadow-panel:       0 8px 40px rgba(0, 0, 0, 0.55);
+  /* THE TOP-EDGE HIGHLIGHT AND THE SURFACE DROP, each written out by hand on ten surfaces and
+     therefore dark-mode-only on all ten. A white inset highlight contributes nothing on a
+     near-white card, and a 42%-black drop shadow under one is the opposite of what the light
+     --shadow-card was designed to do. Both have a light half now, and the light highlight is a
+     tint rather than white because white on white is not an edge. */
+  --edge-highlight:     inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-raised:      0 8px 20px -4px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --shadow-bar:         inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 18px -8px rgba(0, 0, 0, 0.55);
+  --shadow-bar-right:   inset 0 1px 0 rgba(255, 255, 255, 0.06), 10px 0 18px -8px rgba(0, 0, 0, 0.55);
+}
+
+:root, [data-theme="dark"] {
+  /* Exact mockup ground: linear-gradient(150deg,#11202a,#0c1820,#0a141c) */
+  --bg-body: linear-gradient(150deg, #11202a 0%, #0c1820 50%, #0a141c 100%);
+  --scrollbar-track: rgba(10, 20, 26, 0.40);
+  --scrollbar-thumb: rgba(111, 208, 216, 0.32);
+}
+
+/* Light mode — carries the mockup's accessibility fix forward: solid-hex
+   text/status colors instead of low-alpha translucent ones, real elevation
+   shadows instead of relying purely on glass, a deeper (not near-white)
+   ground so panels have contrast headroom. */
+[data-theme="light"] {
+  /* ~5% darker than the original #bfe0e0/#cbe8e6/#d6eeec ground, and the
+     glass panels shifted off pure white toward a soft teal-grey — user
+     feedback: original light mode was "too harsh on my eyes with brightness". */
+  /* THE GROUND STEPS DOWN so the surfaces have somewhere to rise to. This is the half of the
+     flatness problem the previous pass could not solve: with the page this bright there was not
+     enough range between it and white to fit two visible steps. Total range from the old page to
+     pure white was 1.44:1, and two steps of 1.25 need 1.56. Nothing above the page could have
+     worked, at any alpha, which is why raising the card alone got the card/panel gap to 1.09 and
+     stopped. Each stop moves by the same amount, so the gradient's direction and spread are
+     untouched. */
+  --bg-body: linear-gradient(145deg, #a1c8c9 0%, #adcfcf 50%, #b7d5d4 100%);
+
+  /* UNCHANGED, and deliberately back to where it started. I spent three rounds adjusting these
+     surfaces — first raising their alpha, then darkening their colour — chasing "more opaque in
+     light mode". That was never the ask: it was the RESULT PICTURES on the cards that were too
+     transparent (see THUMB_CLASS in QueueCard.tsx). Fading those out is what made every card
+     read paler, and moving the panels around only added a second change nobody wanted on top of
+     a wrong one. Restored exactly. */
+  /* LIGHT MODE WAS FLAT, AND THE MEASUREMENT SAYS SO. Panel and card are both translucent films
+     over the same page, so what a reader sees is the composite, not the token. Composited, the
+     panel landed at 229 and the card at 231 — two levels apart, on a 0-255 scale. A card read as
+     a card only because of its one-pixel border. Dark mode has nine levels between the same two
+     surfaces, which is why it never looked flat.
+
+     The panel is left where it is. Only the CARD rises, which is the direction light interfaces
+     normally work anyway: near-white cards lifted off a tinted ground, rather than everything
+     converging on the same off-white. Card 0.62 -> 0.86 takes the gap from 2 to 10.
+
+     THAT WAS RIGHT AND IT WAS NOT ENOUGH, and the reason is arithmetic rather than judgement.
+     Composited, card-to-panel still measured 1.09:1 and panel-to-page 1.17:1, against dark
+     mode's 1.14 and 1.29 - so all of light mode's structure still rested on hairlines that are
+     themselves at 1.25:1. The card could not fix it alone: the card's own token colour tops out
+     at #f0f7f6, and even at pure white there was not enough range above that page for two
+     visible steps (see the note on --bg-body).
+
+     So all three move together now, one step each, and the owner chose this direction
+     explicitly: page down, panel up a little, card to near-white. Measured card-to-panel
+     1.26:1 and panel-to-page 1.30:1 - both at or above dark mode. The hairlines are deliberately
+     untouched: they were never the problem, they were carrying a load that belonged to the
+     surfaces.
+
+     ONE INK HAD TO FOLLOW. The success green measured 4.24:1 on the deeper panel, under the
+     4.5 a caption needs, so it is one step darker below. Every other ink GAINS contrast from
+     this - checked, all fourteen, on both surfaces, before any of it was written.
+
+     tests/test_contrast.py measures this composited, in both themes, so it cannot drift back. */
+  --color-panel:        rgba(240, 247, 246, 0.60);
+  --color-card:         rgba(255, 255, 255, 0.96);
+  --color-card-hover:   rgba(240, 247, 246, 0.94);
+  --color-card-active:  rgba(210, 243, 250, 0.40);
+  --color-input:        rgba(240, 247, 246, 0.90);
+  /* Backs the .info-tip/.card-error-tip bubbles specifically — these float
+     over arbitrary page content at a high z-index, so (unlike --color-panel/
+     --color-card, which sit in normal flow with predictable content behind
+     them) they need to stay readable regardless of what's underneath. The
+     32%-opacity version previously here let whatever was behind show through
+     heavily, clashing with the dark tooltip text and making it hard to read.
+     85% keeps a hint of see-through without sacrificing legibility. */
+  --color-overlay:      rgba(240, 247, 246, 0.85);
+  /* The same idea inverted: a pale ground under the pill's own tint. */
+  --color-pill-ground:  rgba(246, 251, 250, 0.65);
+
+  /* Light mode was the worse of the two by a distance — 1.41 / 1.82 / 2.81 against the 3:1
+     non-text floor, where dark managed 2.44 / 2.92 / 3.68. A dark line on a pale ground carries
+     less than a pale one on a dark ground, and these had been set as if it carried the same.
+     Smallest alphas that clear the floor on card, panel and an input's own fill; the ordering
+     strong < accent < active is kept, because they mean increasingly "this one, now".
+     --color-line stays where it is: dividers and tooltip outlines are decoration. */
+  --color-line:         rgba(8, 46, 48, 0.12);
+  --color-line-strong:  rgba(8, 46, 48, 0.52);
+  --color-line-accent:  rgba(15, 107, 114, 0.77);
+  --color-line-active:  rgba(15, 107, 114, 0.81);
+
+  --color-primary:      #07191b;
+  /* Medium blue — deep enough to stay legible over a bright photo, cool enough to sit beside
+     the teal accent without clashing. */
+  --color-card-title:   #123f5f;
+  --color-secondary:    #3c5658;
+  --color-muted:        #4e6769;   /* #5c7678 measured 3.95:1 on a panel */
+  --color-disabled:     #637b7c;   /* 3.65:1 on a panel, against muted's 4.92:1 */
+
+  --color-favorite:     #c2003c;
+  --color-queued:       #9a5300;
+
+  /* Nudged to clear 4.5:1 as ink on its OWN tinted fill - the button pairing no check
+     covered until test_contrast.py grew one. Every other use of this token only gains
+     contrast from the move, which is why it is this token rather than a new one. */
+  --color-accent:       #0e6067;
+  --color-accent-2:     #0a4a50;
+  --color-accent-dim:   rgba(15, 107, 114, 0.16);
+
+  /* Light mode: the fills are deep, so the chip's ink goes pale. See the dark-theme
+     note above for why this is a token rather than a literal per marker. */
+  --color-on-status:    #f4fbfb;
+  --color-ok:           #0e7339;
+  /* Nudged to clear 4.5:1 as ink on its OWN tinted fill - the button pairing no check
+     covered until test_contrast.py grew one. Every other use of this token only gains
+     contrast from the move, which is why it is this token rather than a new one. */
+  --color-err:          #951616;
+  /* Darker amber for light-mode contrast — same hue family as the dark
+     theme's --color-warn, matching the --color-ok/--color-err pattern. */
+  --color-warn:         #853d07;
+  /* Darker tan/brown for light-mode contrast — see the dark-theme block for
+     why this is split out from --color-warn. */
+  --color-unpublished:  #624e32;
+  /* Lighter, brighter green than --color-ok's dark forest tone — same
+     hue family, reads as "partway to success" rather than a warning color. */
+  --color-pending:      #0f5e2d;   /* #22c55e measured 1.89:1 as caption text */
+
+  /* MODEL TYPE COLORS — the light-mode half, which never existed.
+     Every one of these was inheriting its DARK value: #facc15 yellow, #22d3ee cyan, #818cf8
+     periwinkle — pastels chosen to glow on a near-black card. On a light card they have barely
+     any contrast, and over a result picture they disappear: "still having a hard time seeing
+     these colored category badges sometimes in the light mode."
+     Same treatment the rest of this block already documents for --color-ok, --color-err,
+     --color-warn and --color-unpublished: same hue family, taken deeper so it holds against a
+     pale ground. The badge fill is this colour at low alpha, so a deeper ink also gives the
+     pill's own background somewhere to sit. */
+  --color-t2i:  #4b45b0;
+  --color-i2i:  #6b3bc0;
+  --color-t2v:  #b52a6b;
+  --color-i2v:  #a8501a;
+  --color-v2v:  #0d6f86;
+  --color-i23d: #7d6209;
+  --color-t2a:  #b52a6b;
+  --color-a2a:  #9b1fae;
+  --color-t2t:  #445468;
+
+  /* Edit-test round's own success colors — see the dark-theme block for why
+     these are a separate PURPLE/PINK (fuchsia) family from --color-ok/
+     --color-pending. Light-mode values are DEEPER than the dark-theme ones so
+     they stay legible on a light background (same treatment as --color-ok's
+     dark green here): "2 of 2" is the deeper magenta, "1 of 2" the medium one. */
+  --color-edit-ok:      #a21caf;
+  --color-edit-pending: #812a8e;
+
+  --shadow-glow:        0 0 16px rgba(15, 107, 114, 0.22);
+  --shadow-danger-glow: 0 0 16px rgba(185, 28, 28, 0.26);
+  --shadow-card:        0 1px 2px rgba(8, 40, 42, 0.07), 0 3px 8px rgba(8, 40, 42, 0.08);
+  --shadow-card-active: 0 0 0 1px rgba(15, 107, 114, 0.50), 0 4px 20px rgba(15, 107, 114, 0.18), 0 1px 0 rgba(255, 255, 255, 0.90) inset;
+  --shadow-panel:       0 2px 6px rgba(8, 40, 42, 0.08), 0 10px 28px rgba(8, 40, 42, 0.14);
+  --edge-highlight:     inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-raised:      0 2px 5px rgba(8, 40, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-bar:         inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 14px -8px rgba(8, 40, 42, 0.16);
+  --shadow-bar-right:   inset 0 1px 0 rgba(255, 255, 255, 0.85), 8px 0 14px -8px rgba(8, 40, 42, 0.16);
+
+  --scrollbar-track: rgba(200, 230, 230, 0.40);
+  --scrollbar-thumb: rgba(15, 107, 114, 0.28);
+}
+
+/* ── Base reset & body ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── THE TYPEFACE, ACTUALLY SHIPPED ───────────────────────────────────────────────────────────
+   `font-family: 'Inter'` sat here for a long time with no Inter anywhere: no @font-face, no font
+   file in the project, nothing in index.html, and Inter is not on stock Windows. So every screen
+   rendered in Segoe UI Variable — including the clamp and line-height arithmetic that
+   tests/test_type_scale.py verifies to a tenth of a pixel AGAINST INTER'S METRICS. The sums were
+   right about a font that was not there.
+
+   Two subsets, Latin and Latin-Extended, 133KB together. Extended is not padding: model names
+   come off the site and carry accents. One variable file per subset covers 400-800, which is
+   every weight this interface uses, so there is no second request for bold.
+
+   Licensed under the SIL Open Font License 1.1 — OFL.txt sits beside the fonts, which is what
+   the licence requires when the font ships.
+
+   font-display: swap so a cold start shows text immediately in the fallback rather than a blank
+   panel; the fallback is named below and is what this rendered as before, so the swap is between
+   two fonts that both work rather than between text and nothing. ── */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+                 U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+                 U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+                 U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+                 U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+body {
+  background: var(--bg-body);
+  color: var(--color-primary);
+  /* Segoe UI Variable named explicitly rather than left to system-ui: it is what this actually
+     rendered as for months, so it is the fallback that has been proven to hold the layout. */
+  font-family: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: var(--text-ui-md);
+  line-height: 1.5;
+}
+
+/* ── Ambient aurora — two huge, heavily-blurred accent blobs drifting very
+   slowly behind everything. This is what makes the glass panels READ as
+   glass: backdrop-blur over a static gradient is invisible, but give the
+   backdrop something that slowly moves and every frosted surface comes
+   alive. Plain filter:blur (rendered once, cached as a GPU texture, then
+   moved with cheap transforms) — NOT backdrop-filter, so it is structurally
+   unrelated to the WebView2 compositor bug that used to plague the queue
+   cards. pointer-events:none + z-index:0 keep it purely decorative; #root
+   stacks above it. ── */
+#root { position: relative; z-index: 1; }
+/* The two "aurora" glows.
+   ── NO RUNTIME FILTER ────────────────────────────────────────────────────────────────────
+   These were a radial gradient with `filter: blur(90px)` on top, and that filter was the whole
+   reason the app struggled. Measured with 70 cards on screen: scrolling 100ms a frame with it,
+   33ms without; dragging the Rows bar 66.6ms with, 16.7ms without.
+
+   What the measurements ruled out, so nobody repeats them:
+     * the blur's SIZE is not the cost — a quarter-size blob with a quarter-radius blur, which
+       is pixel-identical (worst difference 1/255), measured exactly the same 100ms
+     * the MOTION is not the cost — holding the glow completely still made no difference
+     * no compositing hint helps — own layer, contain:paint, isolation:isolate and
+       will-change:filter all made it WORSE, between 100 and 167ms
+     * a pre-baked PNG of the blur is cheap but loses the smoothness of a very soft, very
+       low-opacity glow in 8-bit colour (worst difference 23/255)
+   Having ANY filter on these two large fixed elements is what costs: the glass panels above
+   them must read their backdrop through a filtered surface every frame. That is also why fast
+   hardware makes no difference — this is blur invalidation, not fill rate.
+
+   So the blur is expressed as colour stops instead. A Gaussian blur of a radially symmetric
+   gradient is still radially symmetric, so the same falloff is reachable with stops and no
+   filter. These stop values were MEASURED off the real blurred output rather than guessed
+   (fitted by sampling the blurred original's profile along a radius; the throwaway script
+   that did it was not kept, so this number cannot be re-derived from the repo — treat it as
+   a record of what was measured, not as something to check). Closest match achieved: worst
+   difference 7/255 on the main glow, 3/255 and 5/255 on two others, 22/255 on light mode's
+   white one — limited by 8-bit precision on such faint gradients, not by the number of stops.
+
+   The box grows from 58vw to 112vw because the blur used to spread beyond its edges and that
+   spread is now part of the gradient; each glow's centre is unchanged. */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  /* HALF the size it is displayed at, scaled up by two. Same picture — a gradient scaled up is
+     still a smooth gradient, with no quality cost whatever (an IMAGE would lose detail; a
+     gradient cannot). But the layer the browser has to rasterise and move is a quarter of the
+     area, and this thing drifts continuously.
+
+     Measured while dragging the Rows slider with 70 cards: 33 late frames out of 90 at full
+     size, 11 at half. The 112vw box was my own doing — it grew from 58vw to hold the blur's
+     spread when the blur moved into the gradient — which quadrupled the area being animated. */
+  width: 56vw;
+  height: 56vw;
+  transform: scale(2);
+  pointer-events: none;
+  z-index: 0;
+  /* Its own GPU layer, so the drift is a cheap transform of an already-painted gradient. */
+  will-change: transform;
+}
+body::before {
+  /* Centre unchanged: 7vw from the top, 15vw from the left. */
+  top: -21vw; left: -13vw;
+  background: radial-gradient(circle, rgba(111, 208, 216, 0.09722) 0.0%, rgba(111, 208, 216, 0.09722) 3.85%, rgba(111, 208, 216, 0.09259) 7.69%, rgba(111, 208, 216, 0.08796) 11.54%, rgba(111, 208, 216, 0.08333) 15.38%, rgba(111, 208, 216, 0.07407) 19.23%, rgba(111, 208, 216, 0.06481) 23.08%, rgba(111, 208, 216, 0.05556) 26.92%, rgba(111, 208, 216, 0.0463) 30.77%, rgba(111, 208, 216, 0.03704) 34.62%, rgba(111, 208, 216, 0.03009) 38.46%, rgba(111, 208, 216, 0.02315) 42.31%, rgba(111, 208, 216, 0.01852) 46.15%, rgba(111, 208, 216, 0.01157) 50.0%, rgba(111, 208, 216, 0.00926) 53.85%, rgba(111, 208, 216, 0.00463) 57.69%, rgba(111, 208, 216, 0.00463) 61.54%, rgba(111, 208, 216, 0.0) 65.38%, rgba(111, 208, 216, 0.0) 69.23%, rgba(111, 208, 216, 0.0) 73.08%, rgba(111, 208, 216, 0.0) 76.92%, rgba(111, 208, 216, 0.0) 80.77%, rgba(111, 208, 216, 0.0) 84.62%, rgba(111, 208, 216, 0.0) 88.46%, rgba(111, 208, 216, 0.0) 92.31%, rgba(111, 208, 216, 0.0) 96.15%, rgba(111, 208, 216, 0.0) 100.0%);
+  animation: aurora-a 46s ease-in-out infinite alternate;
+}
+body::after {
+  /* Centre unchanged: 5vw from the bottom, 13vw from the right. */
+  bottom: -23vw; right: -15vw;
+  background: radial-gradient(circle, rgba(47, 138, 144, 0.08333) 0.0%, rgba(47, 138, 144, 0.08333) 3.85%, rgba(47, 138, 144, 0.08333) 7.69%, rgba(47, 138, 144, 0.07639) 11.54%, rgba(47, 138, 144, 0.06944) 15.38%, rgba(47, 138, 144, 0.0625) 19.23%, rgba(47, 138, 144, 0.05556) 23.08%, rgba(47, 138, 144, 0.04861) 26.92%, rgba(47, 138, 144, 0.04167) 30.77%, rgba(47, 138, 144, 0.03472) 34.62%, rgba(47, 138, 144, 0.02778) 38.46%, rgba(47, 138, 144, 0.02083) 42.31%, rgba(47, 138, 144, 0.01389) 46.15%, rgba(47, 138, 144, 0.01215) 50.0%, rgba(47, 138, 144, 0.00694) 53.85%, rgba(47, 138, 144, 0.00694) 57.69%, rgba(47, 138, 144, 0.0) 61.54%, rgba(47, 138, 144, 0.0) 65.38%, rgba(47, 138, 144, 0.0) 69.23%, rgba(47, 138, 144, 0.0) 73.08%, rgba(47, 138, 144, 0.0) 76.92%, rgba(47, 138, 144, 0.0) 80.77%, rgba(47, 138, 144, 0.0) 84.62%, rgba(47, 138, 144, 0.0) 88.46%, rgba(47, 138, 144, 0.0) 92.31%, rgba(47, 138, 144, 0.0) 96.15%, rgba(47, 138, 144, 0.0) 100.0%);
+  animation: aurora-b 58s ease-in-out infinite alternate;
+}
+[data-theme="light"] body::before { background: radial-gradient(circle, rgba(15, 107, 114, 0.07018) 0.0%, rgba(15, 107, 114, 0.07018) 3.85%, rgba(15, 107, 114, 0.07018) 7.69%, rgba(15, 107, 114, 0.0614) 11.54%, rgba(15, 107, 114, 0.0614) 15.38%, rgba(15, 107, 114, 0.05263) 19.23%, rgba(15, 107, 114, 0.04386) 23.08%, rgba(15, 107, 114, 0.04386) 26.92%, rgba(15, 107, 114, 0.03509) 30.77%, rgba(15, 107, 114, 0.02632) 34.62%, rgba(15, 107, 114, 0.02193) 38.46%, rgba(15, 107, 114, 0.01754) 42.31%, rgba(15, 107, 114, 0.00877) 46.15%, rgba(15, 107, 114, 0.00877) 50.0%, rgba(15, 107, 114, 0.00877) 53.85%, rgba(15, 107, 114, 0.0) 57.69%, rgba(15, 107, 114, 0.0) 61.54%, rgba(15, 107, 114, 0.0) 65.38%, rgba(15, 107, 114, 0.0) 69.23%, rgba(15, 107, 114, 0.0) 73.08%, rgba(15, 107, 114, 0.0) 76.92%, rgba(15, 107, 114, 0.0) 80.77%, rgba(15, 107, 114, 0.0) 84.62%, rgba(15, 107, 114, 0.0) 88.46%, rgba(15, 107, 114, 0.0) 92.31%, rgba(15, 107, 114, 0.0) 96.15%, rgba(15, 107, 114, 0.0) 100.0%); }
+[data-theme="light"] body::after  { background: radial-gradient(circle, rgba(255, 255, 255, 0.31765) 0.0%, rgba(255, 255, 255, 0.31373) 3.85%, rgba(255, 255, 255, 0.30196) 7.69%, rgba(255, 255, 255, 0.28627) 11.54%, rgba(255, 255, 255, 0.26471) 15.38%, rgba(255, 255, 255, 0.23922) 19.23%, rgba(255, 255, 255, 0.21176) 23.08%, rgba(255, 255, 255, 0.18235) 26.92%, rgba(255, 255, 255, 0.15098) 30.77%, rgba(255, 255, 255, 0.12353) 34.62%, rgba(255, 255, 255, 0.09608) 38.46%, rgba(255, 255, 255, 0.07451) 42.31%, rgba(255, 255, 255, 0.0549) 46.15%, rgba(255, 255, 255, 0.03824) 50.0%, rgba(255, 255, 255, 0.02549) 53.85%, rgba(255, 255, 255, 0.01569) 57.69%, rgba(255, 255, 255, 0.0098) 61.54%, rgba(255, 255, 255, 0.00588) 65.38%, rgba(255, 255, 255, 0.00392) 69.23%, rgba(255, 255, 255, 0.0) 73.08%, rgba(255, 255, 255, 0.0) 76.92%, rgba(255, 255, 255, 0.0) 80.77%, rgba(255, 255, 255, 0.0) 84.62%, rgba(255, 255, 255, 0.0) 88.46%, rgba(255, 255, 255, 0.0) 92.31%, rgba(255, 255, 255, 0.0) 96.15%, rgba(255, 255, 255, 0.0) 100.0%); }
+/* 2 x the original 1.18 / 1.22: the base scale(2) is folded in, because a keyframe
+   transform REPLACES the base one rather than combining with it. */
+@keyframes aurora-a { to { transform: translate(16vw, 12vh) scale(2.36); } }
+@keyframes aurora-b { to { transform: translate(-14vw, -14vh) scale(2.44); } }
+
+/* THE RUNNING CARD'S PULSE, which had no class name and therefore no way to be switched off.
+   It was written inline as [animation:pulse_2.2s_ease-in-out_infinite]. Both motion gates below
+   match by CLASS, so this one animation ignored both of them: it pulsed with animations turned
+   off, and it pulsed on a minimised window, on up to eight cards at once, for the whole of an
+   overnight run. Naming it is the entire fix - the animation is unchanged. */
+.card-pulse {
+  animation: pulse 2.2s ease-in-out infinite;
+}
+/* ── Animations OFF (per-device toggle for less capable computers; driven by
+   useAnimations / AnimationsToggle setting data-no-anim on <html>) ───────────
+   Make every animation + transition effectively instant (NOT removed, so any
+   entrance-animated element still ends up VISIBLE rather than stuck at its
+   hidden start frame), and drop the two "aurora" blobs entirely
+   — that heavy blur is the single biggest GPU/CPU cost on a weak machine. */
+:root[data-no-anim="true"] *,
+:root[data-no-anim="true"] *::before,
+:root[data-no-anim="true"] *::after {
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+/* The CONTINUOUS decorative animations are switched OFF outright, rather than the
+   blanket `animation-duration: 0.01ms` this replaces.
+   Two reasons, both reported live:
+     * Rewriting animation-duration on EVERY element RESTARTS every animation, so
+       flipping the toggle mid-run replayed every card's entrance at once.
+     * 0.01ms still leaves the animation scheduled and ticking; `none` actually stops
+       the work, which is the point of the toggle on a busy machine.
+   One-shot entrance animations are deliberately left alone: they're brief, they must
+   finish or an element is stranded at its hidden opening frame, and not touching them
+   is what stops the toggle disturbing anything already on screen. */
+:root[data-no-anim="true"] .card-float,
+:root[data-no-anim="true"] .card-pulse,
+:root[data-no-anim="true"] .animate-spin,
+:root[data-no-anim="true"] .card-corner-line::before,
+:root[data-no-anim="true"] .pulse-dot,
+:root[data-no-anim="true"] .prog-fill::after,
+:root[data-no-anim="true"] body::before,
+:root[data-no-anim="true"] body::after {
+  animation: none !important;
+}
+
+/* AND ITS LIGHT HALF, which it never had. This is a white hairline animating between 5% and 20%
+   opacity — invisible on a pale card at every one of those values, and it was the only decorated
+   class in this file with no [data-theme="light"] override. "Queued" is the most common state at
+   the start of every run and it was the one state you could not read at a glance in one theme. */
+[data-theme="light"] .card-corner-line::before {
+  border-color: rgba(8, 46, 48, 0.55);
+}
+/* The staggered ENTRANCES are off too, on the user's instruction: with animations off there
+   should be no cascade at all, anywhere. Everything simply appears.
+ *
+ * Safe to switch off outright rather than shorten, because `riseIn` only ever fades in from
+ * transparent — with no animation the element falls back to its own styling, which is fully
+ * visible. That is the thing to be careful of here: an entrance whose ONLY visible state
+ * came from the animation's last frame would be stranded invisible by `animation: none`.
+ * These do not, so they are not. */
+:root[data-no-anim="true"] .animate-card-in,
+:root[data-no-anim="true"] .animate-chip-in,
+:root[data-no-anim="true"] .animate-pop {
+  animation: none !important;
+  animation-delay: 0ms !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+/* ── Window not being looked at (minimised, or behind another window) ─────────
+   Pause the CONTINUOUS animations only. Nothing is on screen, so this cannot change how
+   anything looks — and this app is minimised to the tray for most of a long run, where it was
+   otherwise animating eighteen cards and two drifting glows to an empty screen the whole time.
+   Entrances are left alone: they are one-shot and must finish, or an element that started
+   mid-animation would be stranded. Driven by data-window-hidden (see useAnimations). */
+:root[data-window-hidden="true"] .card-float,
+:root[data-window-hidden="true"] .card-pulse,
+:root[data-window-hidden="true"] .animate-spin,
+:root[data-window-hidden="true"] .card-corner-line::before,
+:root[data-window-hidden="true"] .pulse-dot,
+:root[data-window-hidden="true"] .prog-fill::after,
+:root[data-window-hidden="true"] body::before,
+:root[data-window-hidden="true"] body::after {
+  animation-play-state: paused !important;
+}
+
+/* will-change reserves a GPU layer for as long as it applies; with the animation gone
+   the layer is pure cost.
+
+   AND "GONE" INCLUDES PAUSED. The block above pauses every ambient animation while the window
+   is in the tray, which is most of a long run — but this release only ever covered the user's
+   own animations-off toggle, so a minimised app went on holding a GPU layer per floating card
+   with nothing moving on any of them. Sixty to a hundred compositor layers, reserved for hours,
+   for a window that is not on screen.
+
+   Pausing and releasing are the same decision and now read as one rule. */
+:root[data-no-anim="true"] .card-float,
+:root[data-window-hidden="true"] .card-float { will-change: auto !important; }
+:root[data-no-anim="true"] body::before,
+:root[data-no-anim="true"] body::after { display: none !important; }
+
+/* ── While actively resizing (dragging the Run Log's Rows slider) ────────────
+   STALE CLAIM, CORRECTED: this said the queue's ~70 cards each carry a backdrop blur.
+   They do not, and must not — it is the proven cause of the white-lines glitch and is
+   forbidden by CLAUDE.md and by tests/test_interface_budget.py. What this rule actually
+   pauses is the drifting background glow. A moving backdrop
+   can only be cached while what's behind it holds still — and the aurora blobs
+   behind them are always drifting — so every frame of a resize re-blurred all
+   seventy. That is why the drag was choppy with animations on and smooth with them
+   off, and why it was never about the machine's power.
+
+   So for the duration of the drag only: hold the aurora still (PAUSED, not hidden
+   — hiding it would flash the background) and make transitions instant. The blurs
+   become cacheable, the cards stop animating their size, and the look returns the
+   moment the drag ends. Driven by data-resizing on <html>. */
+/* Held still for the duration of the drag. It is NOT hidden or faded — the glow is part of the
+   app's look and must stay exactly as it is. An earlier attempt faded it out during a drag,
+   which did make the drag smooth but changed the appearance, and that is not an acceptable
+   trade. The real fix is that the glow no longer costs anything to draw: see the pre-blurred
+   image it now uses instead of a live filter, further up. */
+:root[data-resizing="true"] body::before,
+:root[data-resizing="true"] body::after {
+  animation-play-state: paused !important;
+}
+/* The cards keep floating during a drag. Their float was paused here for a while — added
+   without being asked for, and it was never the cause anyway: measured, it changed the frame
+   time not at all. The real cost was the glow's live blur filter (see above), and with that
+   gone the drag holds 60fps with everything still moving. Nothing about the app's motion should
+   stop just because a slider is being dragged. */
+/* NO universal selector here any more. Measured: toggling data-resizing while a rule matched
+   `:root[data-resizing="true"] *` forced a style recalculation across the whole document on the
+   pointer-down — 55.5ms of it, against 9.2ms without — which is precisely the "takes a second to
+   grab onto the slider" that was reported. A rule keyed to an attribute on <html> and applying to
+   every element means every element is invalidated the instant that attribute changes.
+
+   Nothing replaces it, because nothing needs to: the transitions it was silencing were only
+   expensive when the glow's live blur was making every frame expensive, and that is gone. */
+
+/* ── Scrollbars — thin teal pill, tracks the light/dark toggle ── */
+::-webkit-scrollbar       { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 9999px; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+
+/* Scrolls, but shows no bar. For controls where the bar itself IS the ugliness and the
+   content already makes the scrolling obvious — the time picker's wheels, where a
+   scrollbar on a 40px-wide column of numbers looks like a mistake. */
+.hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.hide-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
+
+/* ── Sheen — an Apple-style glass reflection that sweeps across the surface
+   once per hover-enter. A gradient overlay moved purely by transform: no
+   color/hue transition, no box-shadow, no backdrop-filter — safe under
+   every rendering lesson this app has learned the hard way. Supplies its
+   own position/overflow so it can be dropped onto any element. ── */
+.sheen { position: relative; overflow: hidden; }
+.sheen::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 55%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.09) 45%, rgba(255, 255, 255, 0.02) 60%, transparent 100%);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+  /* Above the card content (z-10) so the shine sweeps OVER the text and
+     thumbnail, but below the click layer (z-20) / buttons (z-30). Without this
+     the result-thumbnail z-index work (2026-07-23) left the content covering
+     the sheen, hiding the sweep animation. */
+  z-index: 12;
+}
+/* Shine sweeps on HOVER only (the ambient version was too busy). */
+.sheen:hover::after { animation: sheen-sweep 0.65s var(--ease-smooth); }
+@keyframes sheen-sweep {
+  from { transform: translateX(-140%) skewX(-18deg); }
+  to   { transform: translateX(320%)  skewX(-18deg); }
+}
+/* Light theme's surfaces are already bright — the reflection needs more
+   punch to register at all. */
+[data-theme="light"] .sheen::after {
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.31) 45%, rgba(255, 255, 255, 0.08) 60%, transparent 100%);
+}
+
+/* ── Input base — excludes type=range: a slider needs its native track/thumb
+   rendering, not text-field padding/border/background. Without :not(), this
+   rule's 10px left/right padding silently ate 20px off the Run Log row
+   slider's 80px width, insetting the track from both edges. ── */
+input:not([type="range"]), select, textarea {
+  background: var(--color-input);
+  color: var(--color-primary);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  padding: 6px 10px;
+  font-size: var(--text-ui-md);
+  transition: border-color 0.15s;
+}
+
+/* ── A FIELD WITH A MAGNIFIER INSIDE IT NEEDS ITS TEXT TO START CLEAR OF THE GLYPH ──────────
+   Reported as "the magnifying glass is clashing with the text in the search bars", and it was
+   doing so in both of them, because they share one component.
+
+   WHY THE OBVIOUS FIX DID NOTHING. The component already asked for the clearance, with a
+   `pl-[26px]` utility on the input — and it was being thrown away every time. The base rule
+   directly above is `input:not([type="range"])`: an element plus an attribute selector, which
+   scores higher than a single class, so it beats every utility a field can carry. The measured
+   result was a field asking for 26px and getting 10px, with the glyph running from 9px to 16px
+   — the text starting six pixels INSIDE the icon, exactly as the screenshots showed.
+
+   So the clearance is written here, where it can win, rather than as a utility that cannot.
+   Scored deliberately above the base rule rather than merely equal to it: an equal score would
+   depend on which rule comes later in the file, and that is not a thing anyone should have to
+   remember when moving a block.
+
+   ONE NUMBER FOR BOTH HALVES. The glyph's position and the text's clearance have to agree, and
+   they were two literals in the same file with nothing tying them together — so they are one
+   token now and a change to the icon's inset moves the text with it. */
+:root {
+  --search-icon-x: 9px;         /* where the magnifier sits from the field's left edge */
+  --search-icon-clear: 26px;    /* where the text may start — the glyph ends around 16px */
+}
+input.search-field-input:not([type="range"]) {
+  padding-left: var(--search-icon-clear);
+}
+
+/* `outline: none` USED TO BE IN THE RULE ABOVE, and it killed the keyboard focus ring on every
+   text field in the app — a second time, by a different route, after the first one was fixed.
+   Its job is to suppress the browser's own focus outline. Written unconditionally it suppresses
+   OURS too: `input:not([type="range"])` is specificity (0,1,1) and the ring is (0,1,0), because
+   the ring uses :where() deliberately. Both unlayered, so the higher one wins.
+   And it was asymmetric, which is the tell: `select` and `textarea` in that same list are
+   (0,0,1), BELOW the ring, so they kept their ring while inputs lost theirs. One rule, three
+   elements, two different outcomes.
+   Scoped to mouse focus it does its actual job and leaves the keyboard alone. */
+input:not([type="range"]):focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* MOUSE FOCUS ONLY — and the :not(:focus-visible) is the entire point of it.
+   This rule used to be plain `:focus`, and it silently DELETED the keyboard focus ring from
+   every text field, select and search box in the app. Specificity: `input:not([type=range]):focus`
+   is (0,2,1); the ring below is (0,1,0), because `:where()` contributes zero by design. Both are
+   unlayered, so specificity alone decides and this one won. What a keyboard user actually saw on
+   a text field was this 2px accent-dim glow — 1.26:1 against the input's own fill in light mode,
+   where the designed ring is 5:1 — under a forty-line comment explaining a ring that never
+   painted there.
+   Scoped to :not(:focus-visible) it now does only the job it was written for: a soft highlight
+   when you CLICK into a field. Keyboard focus falls through to the ring. */
+input:not([type="range"]):focus, select:focus {
+  border-color: var(--color-line-accent);
+}
+input:not([type="range"]):focus:not(:focus-visible), select:focus:not(:focus-visible) {
+  box-shadow: 0 0 0 2px var(--color-accent-dim);
+}
+
+/* ── THE KEYBOARD FOCUS RING ─────────────────────────────────────────────────────────────────
+   There was none. Tabbing through the app moved an invisible cursor: the focus was real, it
+   just could not be seen, which makes every other keyboard affordance pointless. An independent
+   review scored this app's controls 58/100 and this was the largest single reason.
+
+   :focus-visible RATHER THAN :focus, and that distinction is the whole reason focus rings get
+   deleted from apps. A plain :focus ring also fires when you CLICK something, so every button
+   sprouts a halo the moment it is pressed, it looks broken, and someone removes it. The browser
+   already works out whether the user is navigating by keyboard — :focus-visible is that answer,
+   so the ring appears for a keyboard and never for a mouse.
+
+   Two layers, so the ring stays visible whether it lands on a pale surface or a dark one — a
+   single accent ring disappears against the accent's own colour on active buttons and
+   environment chips.
+
+   OUTLINE, NOT BOX-SHADOW, and this was box-shadow for a long time on a reason that has expired.
+   The reason given was that outline drew a rectangle around rounded cards — true once, and false
+   in every engine this app runs on: outline has followed border-radius since 2021. Meanwhile
+   box-shadow cost three real defects:
+
+     it REPLACED the element's own shadow, so focusing the modal panel or a queue card flattened
+       its elevation to nothing;
+     it was CLIPPED by `.sheen { overflow: hidden }` on both card types, cutting two sides off the
+       ring on the remove x and the batch-delete tick — the exact failure outline does not have;
+     and it lost outright to `input:focus` above, which is a box-shadow too.
+
+   Outline has none of those: it does not occupy the box-shadow property, it is not painted inside
+   the element's own clip, and the 1px offset gap shows the element's own background, which gives
+   the two-tone reading the dark inner line was there for. No separate layer needed.
+
+   Applied to the roles that take focus, not to `*`: a universal selector here means every
+   attribute change invalidates styles for the whole document, which is precisely the 55ms
+   pointer-down stall that was measured and removed from the Rows slider. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+/* Inside a card, the ring turns inward. `.sheen` clips its own contents, and an ANCESTOR's clip
+   cuts a descendant's outline just as it cut the box-shadow — so the controls that sit on a card
+   (the remove x, the batch-delete tick) draw their ring inside their own box instead, where
+   nothing can crop it. */
+.sheen :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+/* AND INSIDE A DIALOG'S SCROLLING BODY, which is the same problem with a different clip.
+   Reported with an arrow at a selected text field: "This text field is clipping when selected".
+   Measured — a full-width field has exactly ZERO room to the left and right inside that
+   container, so a ring drawn one pixel outside its box loses both edges. Above it there was
+   sixteen pixels and below it four hundred, which is why it looked like a top corner problem.
+   Turning it inward costs nothing: the field's own border still shows outside it. */
+[data-dialog-scroll] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-offset: -2px;
+}
+/* NO `border-radius: inherit` HERE, and it is worth saying why, because it looks like exactly
+   the right line to write. `inherit` does not mean "keep the radius this element already has" —
+   it means "take the PARENT's". This rule is unlayered and Tailwind's utilities live in
+   @layer utilities, so unlayered wins regardless of specificity: every focused control was
+   handed its container's radius. Most buttons sit in plain flex boxes computing to 0, so
+   tabbing to one turned its 8px corners SQUARE, and the pill-shaped animation toggle became a
+   rectangle. The box-shadow already follows each element's own radius, which is the reason it
+   was chosen over outline in the first place — nothing needs to be restated. */
+
+input::placeholder { color: var(--color-muted); }
+
+/* ── Info tooltip — small "i" badge + CSS-hover bubble (see InfoTip.tsx) ── */
+/* ── TOOLTIPS: ONE BUBBLE, FOUR PLACEMENTS ───────────────────────────────────────────────────
+   There were four of these — .info-tip, .hover-tip, .legend-tip, .card-error-tip — and they
+   were the SAME BUBBLE written out four times. Identical ground, border, radius, padding, type,
+   line-height, colour, shadow, entrance travel and timing, in four places. They genuinely
+   differed in exactly four things: what they anchor to, how wide they are, how far they sit
+   from the trigger, and one z-index. .legend-tip and .info-tip differed by two pixels of gap
+   and nothing else at all.
+
+   Four copies is not four features, it is four places to update and three to forget — and the
+   visible symptom is bubbles that are almost, but not quite, the same as each other.
+
+   So the bubble is defined ONCE below and each class sets only what actually distinguishes it,
+   through four custom properties. Every distinguishing value is carried across unchanged, so
+   nothing moves: this is a consolidation, not a redesign. Adding a fifth placement is now three
+   lines rather than a copied block.
+
+   The class names stay — fifteen files use them and they read well at the call site. What is
+   gone is the duplication behind them. ──────────────────────────────────────────────────── */
+/* A KEY CAP: a small bordered chip sitting on the input surface, used wherever the interface
+   shows a key or a terse mode label. Written out in full in two places before this — the
+   shortcut sheet and the 12h/24h toggle — which is exactly the drift the shape ratchet in
+   tests/test_interface_budget.py exists to catch. Paint and box only; each use adds its own
+   layout (a minimum width for the sheet, a hover treatment for the toggle). */
+.key-cap {
+  border-radius: var(--radius-tight);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-input);
+  padding: var(--spacing-hair) 0.375rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-ui-xs);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.info-tip, .hover-tip, .legend-tip, .card-error-tip { position: relative; }
+.info-tip, .legend-tip, .card-error-tip { cursor: help; }
+
+/* THE TRIGGER, for .info-tip only — the small round "i" badge. The one part here that is
+   genuinely about the control rather than about the bubble. */
+.info-tip {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 13px; height: 13px; flex-shrink: 0; border-radius: 50%;
+  border: 1px solid var(--color-line-strong);
+  font-size: var(--text-ui-2xs); font-weight: 700; color: var(--color-muted);
+  -webkit-user-select: none; user-select: none;
+}
+
+/* THE BUBBLE, once.
+     --tip-x    horizontal travel, so a centred bubble keeps its -50% through the animation
+     --tip-w    width
+     --tip-gap  distance from the trigger
+     --tip-z    stacking, for the one case that has to clear a taller neighbour */
+:where(.info-tip, .hover-tip, .legend-tip, .card-error-tip)[data-tip]:not([data-tip=""])::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + var(--tip-gap, 7px));
+  width: var(--tip-w, 170px);
+  padding: 7px 10px;
+  background: var(--color-overlay);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--text-ui-xs); font-weight: 500; line-height: 1.5;
+  color: var(--color-primary);
+  text-align: left; text-transform: none; letter-spacing: normal; white-space: normal;
+  opacity: 0;
+  transform: translateX(var(--tip-x, 0)) translateY(4px) scale(0.98);
+  pointer-events: none;
+  z-index: var(--tip-z, 80);
+  box-shadow: var(--shadow-panel);
+  transition: opacity 0.16s var(--ease-smooth), transform 0.2s var(--ease-smooth);
+}
+/* FOCUS AS WELL AS HOVER. The keyboard pass made every control reachable and left all 39 of these
+   explanations unreadable without a mouse — what each of the nine type codes means, what the
+   heart's four states mean, what Reset actually does, why switching is disabled. One selector. */
+:where(.info-tip, .hover-tip, .legend-tip, .card-error-tip)[data-tip]:not([data-tip=""]):hover::after,
+:where(.info-tip, .hover-tip, .legend-tip, .card-error-tip)[data-tip]:not([data-tip=""]):focus-visible::after,
+/* AND WHEN THE FOCUS IS ON SOMETHING INSIDE. Several of these bubbles hang on a wrapper
+   around a real control - the search box, the Update-All button - so the explanation
+   belonged to an element that can never be focused itself, and tabbing to the control it
+   describes revealed nothing. One more selector, no new tab stops, and it covers the next
+   wrapper somebody writes.
+
+   :has(:focus-visible), NOT :focus-within — and that difference is a bug people reported.
+   Reported as "the speech bubbles pop up and then stay even after you move your mouse cursor
+   away". :focus-within matches however the focus arrived, and clicking a control with the mouse
+   focuses it, so the bubble came up on hover, the pointer left, :hover stopped matching, and
+   :focus-within went on matching for as long as that control kept the focus — which is until
+   you click something else. The bubble sat there over the interface.
+
+   The line above it already had this right: it uses :focus-visible, which is the browser's own
+   answer to "did this focus come from the keyboard", and mouse clicks do not qualify. There is
+   no :focus-within-visible, so the same question is asked about a descendant with :has(). The
+   keyboard case that this selector was added for is untouched — tabbing to the control inside
+   still shows the explanation — and the mouse case stops sticking.
+
+   AND NOT FOR A TEXT FIELD, which is the second half of the same report. Browsers deliberately
+   apply :focus-visible to text-entry controls however the focus arrived — typing is expected
+   there, so the focus ring is always wanted — which means clicking into the search box counts as
+   keyboard focus as far as CSS is concerned. Its explanation then hung over the interface for as
+   long as you typed. A field being typed into is the one place an explanation is least wanted
+   and most in the way, and every one of these fields carries a placeholder saying what it is
+   for, so nothing is lost by leaving it to hover alone. */
+:where(.info-tip, .hover-tip, .legend-tip, .card-error-tip)[data-tip]:not([data-tip=""]):has(:focus-visible:not(input, textarea))::after {
+  opacity: 1;
+  transform: translateX(var(--tip-x, 0)) scale(1);
+}
+
+/* ── the four placements, and only what distinguishes them ───────────────────────────────── */
+
+/* right:0, not centred and not left:0 — the sidebar this mostly lives in is only 228px wide and
+   clips horizontal overflow on BOTH sides whichever way a bubble grows (overflow-y-auto forces
+   overflow-x to compute as "auto" too, per the CSS Overflow Module spec). The fix is to keep
+   every trigger pinned at the right edge of its row — see the ml-auto placement on each InfoTip
+   usage — and always grow the bubble LEFTWARD, so it never has to escape the sidebar at all. */
+/* max-width as well as the nudge: the nudge in utils/tipPlacement can slide a bubble back
+   inside its column, but nothing can slide a 170px bubble into a column narrower than 170px.
+   `--tip-max` is the measured width of the nearest CLIPPING ancestor and is already computed
+   for every trigger — it was only ever consumed by .hover-tip, so these two could not shrink. */
+.info-tip::after       { right: 0; max-width: var(--tip-max, 170px); }
+.legend-tip::after     { right: 0; --tip-gap: 9px; max-width: var(--tip-max, 170px); }
+.card-error-tip::after { left: 0; --tip-w: 220px; max-width: 60vw; }
+/* THE CENTRING DEFAULT LIVES ON THE TRIGGER, NOT ON THE BUBBLE, and the difference is the whole
+   reason the placement helper appeared to do nothing.
+
+   `--tip-x` was declared inside `.hover-tip::after`. A custom property set on the pseudo-element
+   beats one inherited from its originating element, so utils/tipPlacement.ts could set --tip-x
+   on the trigger all it liked and the bubble kept its -50%. The nudge that keeps a bubble on
+   screen was computed correctly, written to the right element, and silently discarded — a
+   control at the left edge still had its explanation cut in half by the window.
+
+   Declared on the trigger it is a DEFAULT: inherited by the bubble when nothing else says
+   otherwise, and overridden the moment an inline style is set. */
+.hover-tip { --tip-x: -50%; }
+/* `--tip-max` is set by utils/tipPlacement at hover time to whatever the nearest CLIPPING
+   ancestor leaves room for — 230px is only the ceiling. The sidebar is 228px and hides its
+   overflow, so an uncapped 230px bubble there loses its last character on every line. */
+.hover-tip::after      { left: 50%; --tip-w: max-content; max-width: var(--tip-max, 230px);
+                         --tip-z: 90; }
+
+/* ── variants ────────────────────────────────────────────────────────────────────────────── */
+
+/* For triggers near the TOP of the viewport (e.g. inside a dropdown hanging off the header) the
+   default grows upward, which pushes the bubble past the window's own top edge with nothing to
+   clip against but the OS window boundary — so the top of it simply is not drawn. This flips it
+   downward and mirrors the entrance travel so it still settles TOWARD the trigger. */
+/* WHY THESE CARRY THE ATTRIBUTE GUARDS TOO, and it is not decoration.
+
+   This was `.info-tip--below::after, .hover-tip--below::after` — one class, specificity (0,1,0).
+   The base bubble rule is `:where(...)[data-tip]:not([data-tip=""])::after`: `:where()`
+   contributes nothing, but the two attribute selectors make it (0,2,0). So the base rule WON,
+   `bottom: auto` never applied, and the bubble ended up with the base rule's
+   `bottom: calc(100% + 7px)` AND this rule's `top: calc(100% + 7px)` at the same time.
+
+   An absolutely positioned box with BOTH offsets set and `height: auto` is STRETCHED to its
+   containing block rather than sized to its content. The containing block here is a single row
+   of pills, so the bubble came out 16px tall — under one line of 16.5px — and every tip long
+   enough to wrap spilled its second line out through the bottom of the bubble. Measured:
+   `inset: 32px 970px 32px 0px`, both offsets live.
+
+   It is a specificity bug rather than a layout one, which is why it survived being looked at:
+   the declaration is right there and reads as applying. Matching the guards puts this at (0,3,0)
+   so the flip actually takes effect. tests/test_a_tooltip_fits_its_words.py holds it, by
+   asserting the box is at least two lines tall for a tip that wraps — not by reading the CSS. */
+.info-tip--below[data-tip]:not([data-tip=""])::after,
+.hover-tip--below[data-tip]:not([data-tip=""])::after {
+  bottom: auto; top: calc(100% + var(--tip-gap, 7px));
+  transform: translateX(var(--tip-x, 0)) translateY(-4px) scale(0.98);
+}
+.info-tip--left-anchor::after { right: auto; left: 0; }
+
+/* Anchor to a ROW rather than the control, for a row of small controls near a container edge
+   (the T2I / I23D pills sit 16px from the window's left, and a centred 230px bubble hung off
+   one runs straight off it). Put .tip-row on the row and the --row modifier on each control:
+   the control stops being the positioning context, so the bubble measures from the row. */
+.tip-row { position: relative; }
+/* THE ROW VARIANT NO LONGER MOVES THE BUBBLE, and this is the fix for a real complaint.
+
+   It used to make the trigger `position: static` so the bubble measured from the ROW, then pin
+   it to `left: 0`. The reasoning was sound for the case it was written against — the leftmost
+   pills sit 16px from the window edge and a centred 230px bubble would hang off it — but the
+   consequence was that EVERY pill in the row showed its explanation at the row's left edge.
+   Hovering "Unpublished" on the far right put its bubble next to "ALL", beside a control it has
+   nothing to do with.
+
+   Placement is measured at hover now (utils/tipPlacement.ts): centred on whatever was pointed
+   at, nudged only as far as it takes to stay on screen, and flipped below when there is no room
+   above. That handles the edge pills this rule existed for AND the rest of the row, which it
+   never did. The class stays on the markup as a marker; it simply no longer relocates anything.
+*/
+.info-tip--anchor-row { position: static; }
+
+/* ── Portal error bubble (CardErrorTip) — floats above the card via a body-
+   level portal so it escapes the caption's truncate, the card's overflow-
+   hidden, AND the grid's overflow-y-auto (a plain ::after bubble is clipped by
+   all three). Only left/top are set inline (computed from the card's rect);
+   all appearance lives here. Shows the FULL untruncated server error. ── */
+
+/* CARD TEXT OVER A PICTURE — a feathered box: solid under the words, soft everywhere it ends.
+   Light mode only, and only on a card that has a result behind its text.
+
+   WHY A GRADIENT KEPT FAILING. A background gradient has to fade INSIDE the element's own box,
+   so the fade competes with the space the text needs, and the box's own edges still clip it —
+   the last attempt ended abruptly on the right and, because the fade was bought with negative
+   margins, hung past the card on the left.
+
+   A box-shadow fades OUTSIDE the box instead. The core is a small solid pad that hugs the
+   text; two shadows in the SAME colour spread outwards from its edge, so there is no boundary
+   between core and feather — the colour is continuous and simply thins into nothing. Shadows
+   take no layout space, so nothing shifts and nothing needs a negative margin to escape.
+
+   Dark mode is untouched: light text on a 50% picture over a dark card already reads. */
+/* ON EVERY CARD, like the badges. This was scoped to cards that had a result picture, on the
+   reasoning that a caption only needs help when something busy is behind it. But the badges
+   were never scoped that way, so a queued or still-generating card showed bare status text
+   beside fully-treated pills — "to keep things consistent lets keep everything at the bottom
+   surrounded by that kinda feathered badge".
+   The caption still sizes itself to its own text rather than the card, so its fill sits under
+   the words instead of running the full width as a bar. */
+.qcard-text {
+  width: max-content;
+  max-width: 100%;
+  border-radius: var(--radius-tight);
+  /* ROOM AT EACH END FOR THE FEATHER TO TURN THE CORNER. Sized to its own text and nothing
+     else, the fill began at the first glyph and ended at the last, so the soft edge had to fade
+     across the letters themselves rather than around them — "can you add a space to the
+     beginning and the end of the success text block so that the feathering better wraps around
+     all of that text".
+     Padding, not literal spaces: a space is a character the truncation can eat and the 2.5px
+     blur still has to start somewhere inside the box. 5px is the same inset every badge above
+     already uses (px-[5px]), so the caption's fill lines up with the pills' and all the text
+     along the bottom of the card sits on one left edge. */
+  padding: 0 5px;
+  /* The blurred fill sits on THIS element, so it must not clip — the truncation happens on the
+     inner span instead. Clipping here is what flattened the feather into a hard edge. */
+  overflow: visible;
+}
+
+/* THE BADGES HAVE A SOFT EDGE — the fill is blurred, the label is not.
+   Two earlier attempts got this wrong in the same way, and the reason is worth keeping.
+   The first faded the fill with a gradient and the second ringed it with an outward shadow —
+   both applied to the element that ALSO holds the text, so the text sat in the middle of a
+   smear and the pill read as a blurry blob with a grey rim: "I hate it, why do the badges look
+   like that?!"
+
+   A pill is about 12px tall. There is no room to fade a fill that the text is sitting on. So
+   the fill goes on its own layer BEHIND the label and is blurred there: the edge becomes
+   genuinely soft, the type stays perfectly sharp, and nothing is drawn outside the pill except
+   the couple of pixels the blur carries.
+
+   This is filter, NOT backdrop-filter. backdrop-filter on these cards is what caused the
+   white-lines glitch, because it samples the shared backdrop texture. Blurring a small solid
+   shape of our own composites cheaply and touches nothing else.
+
+   isolation + z-index keep the layer behind the label but inside the badge's own stacking
+   context, so it cannot fall behind the card or the picture. */
+/* SCOPED TO A QUEUE CARD'S BADGE ROW. This badge appears in seven places, and the blurred
+   layer is only wanted where a pill sits over a result picture. Unscoped, opening the catalog
+   or the Add-models list built roughly 1,100 blur filters in a single frame — which is why
+   "All" still glitched after the cascade itself had been capped.
+
+   ON THE BADGE ITSELF, not on whatever wraps it. This was written as `.qcard-badges > *`,
+   which is the hover-tip wrapper BadgeTip puts around each badge — one level above the element
+   that carries --pill-fill. The variable resolved to nothing there, so the layer painted
+   nothing and the pills disappeared entirely. */
+/* THE FILL IS A RULE, NOT AN INLINE STYLE, and that is the whole reason the feather works.
+   Each badge publishes its own colour as --pill-fill (it is data-driven, so it cannot be a
+   Tailwind class) and every one of the seven places a badge appears paints from it here.
+
+   It used to be painted inline as well, "to be overridden by the queue card's own rule". An
+   inline style cannot be overridden by a rule — it beats any selector short of !important — so
+   inside a card the badge kept its hard-edged background AND grew the blurred layer behind it.
+   That is two coats of the same 65% fill, which composites to about 88%: the pills lost their
+   soft edge and went noticeably more solid at the same time. Reported as both at once — "why
+   are these badges no longer feathered" and "i dont think they are as transparent as they
+   were". One cause, both symptoms.
+
+   As a rule it is simply outranked by the scoped rule below (two classes to one), with no
+   !important anywhere. */
+.qcard-pill {
+  background: var(--pill-fill);
+}
+.qcard-badges .qcard-pill,
+.qcard-text {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+/* The status line ("Success (2 of 2) 18.3s") has no colour of its own to tint with, so its
+   layer is the plain pill ground. Same treatment, same reason: a 9px caption has no room to
+   fade a fill it is sitting on. */
+.qcard-text {
+  /* TINTED LIKE THE CHIPS, not bare ground. The badges mix 14-16% of their own colour into the
+     ground, which takes them a shade down; the caption was using the ground alone and so sat
+     visibly brighter than the row right above it. Same 14% of --color-secondary the cost and
+     duration chips use, so the whole bottom of the card is one tone. */
+  --pill-fill: color-mix(in srgb, var(--color-secondary) 14%, var(--color-pill-ground));
+}
+/* THE PILLS SIT ON A PICTURE, AND HOVERING TURNS THE PICTURE UP.
+   ────────────────────────────────────────────────────────────────────────────────────────────
+   The same problem the title plate above has, on the same cards, found the same way — and the
+   pills were left out when the plate was solved. Their ground is translucent, so whatever the
+   site generated shows through; hovering takes that picture to full strength, which is the exact
+   gesture used to look at a card.
+
+   Measured across all nine type colours, both themes, against the two worst pictures there are:
+
+                              at rest     hovered
+        dark on white          2.52:1      1.53:1     <- the worst case in the app
+        light on black         2.44:1      1.90:1
+
+   Eighteen of the thirty-six combinations were under 3:1. The failure is always a picture of the
+   OPPOSITE tone to the ground, which is why it was invisible on the dark thumbnails these get
+   looked at with most.
+
+   THE GROUND ABOVE HAD ALSO DRIFTED BELOW ITS OWN SOLVED FLOOR. The note beside it works out
+   0.75 as "where it stops depending on luck", and the value shipped at 0.65. That analysis also
+   predates hover doing anything, so it only ever covered the easier half.
+
+   Values solved the same way as the plate: the THINNEST that clears 3:1 in every one of the
+   nine colours against both extremes. This was solved for rest and hover SEPARATELY, on the
+   reasoning that hover is the harder problem and the resting pill should not pay for it - and
+   then both answers came out fully opaque, so the two rules were byte-identical and the hover
+   pair did nothing at all. They are gone; what is left is one value per theme, which is what
+   the measurement actually produced.
+
+   AND THAT ANSWER CONTRADICTS A STATED PREFERENCE, which is recorded here rather than quietly
+   resolved. The base token twenty lines up was chosen to keep the pills see-through - "I want
+   the user to be able to read it but also see through it" - and this block overrides it to
+   solid on the queue card, where a picture is the only reason it was translucent. Both cannot
+   be true at once: on a photographic thumbnail, legible and see-through are the same dial.
+   Opaque is what ships, because it is what the contrast work landed on and unreadable badges
+   are the worse failure - but the choice belongs to whoever owns the look, not to this file. Scoped to the queue card, because
+   that is the only place a picture is ever behind a badge — the same pill in the catalogue, the
+   run log and the modals sits on a panel and keeps the lighter ground it was given.
+
+   3:1 AND NOT 4.5:1, deliberately and with the limit stated: 4.5 is unreachable here even with a
+   completely opaque pill, because each label is drawn in the same colour that tints the fill
+   under it. Getting there means repainting the nine type colours, which are tuned against each
+   other to stay distinguishable, and that is a design decision rather than a fix. */
+/* THE BADGES MATCH THE CAPTION, and this is the owner's decision rather than a measurement.
+
+   These two rules used to pin --color-pill-ground to fully OPAQUE for anything inside
+   .qcard-badges. The status caption below them, .qcard-text, is not inside that container, so
+   it kept the base token at 0.65 and stayed see-through - which is why the type and credit
+   pills read as solid chips while 'Confirmed (2 of 2)' underneath them read as glass. Two
+   treatments of the same idea on the same card, and the difference was a container boundary
+   nobody chose.
+
+   Asked for directly: "the upper badges should be as translucent as the completed badge."
+   Removing the overrides is the whole change - both now inherit the one base value, so they
+   cannot drift apart again, and there is one number to tune instead of two.
+
+   THE TRADE-OFF, WRITTEN DOWN BECAUSE IT IS REAL. A translucent pill sits on whatever the model
+   generated, and on a thumbnail of the opposite tone the label measures as low as 1.53:1. That
+   is the reason the overrides were added. It is a deliberate choice of see-through over
+   guaranteed contrast, so tests/test_contrast.py still MEASURES these and prints the numbers,
+   and no longer fails on them - see the note there. Nothing else in the app was relaxed. */
+
+.qcard-badges .qcard-pill::before,
+.qcard-text::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-tight);
+  background: var(--pill-fill);
+  filter: blur(2.5px);
+}
+
+/* HOVER BRINGS THE PICTURE UP TO FULL — pictures, video, mesh renders and the type icons
+   alike. At rest a thumbnail is held back (72% in light, 50% in dark) so the text on top of it
+   stays readable across a whole grid; the moment a card is being looked at, the picture is the
+   thing that matters and the text has the plate and the pills to sit on regardless.
+
+   Asked for after the hover-to-play video read as going fully opaque: "I like when you hover
+   over the video it turns them 100% opaque, lets do that for images, video, 3d mesh
+   thumbnails, and icons."
+
+   One marker class covers every layer that can hold a picture, so a new kind of result cannot
+   be added later and quietly miss out. Specificity beats the utility class without !important,
+   because the card root carries `group`. */
+.qcard-shot {
+  transition: opacity 0.18s var(--ease-smooth);
+}
+.group:hover .qcard-shot {
+  opacity: 1;
+}
+
+/* THE TITLE PLATE — a lighter (in dark mode, darker) piece of glass across the very top of a
+   card, with its own drop shadow, carrying the model name.
+
+   Chosen from a mock-up of five treatments: "I like this one of option 3, and the other dark
+   mode version of it" — the most transparent of the plates, so most of the picture survives.
+
+   NO backdrop-filter, deliberately. A real frosted blur on these cards is what caused the
+   white-lines glitch: WebView2 mis-sampled the shared backdrop texture whenever a hovered card
+   changed GPU layers, painting artifacts onto cards half a grid away. The glass read here comes
+   from translucency, a hairline lip and a shadow, none of which cost anything to composite.
+
+   Dark mode is the same idea inverted — a darker pane rather than a lighter one — so light text
+   gains contrast exactly as dark text does in light mode. */
+/* THE PLATE IS WHAT MAKES THE MODEL NAME READABLE, and it was not strong enough to do it.
+   ────────────────────────────────────────────────────────────────────────────────────────────
+   The picture behind a card is whatever the site generated — it can be white, black, or a busy
+   photograph, and the title has to hold against all of them. At 0.44 it did not. Measured
+   against a worst-case thumbnail, with the title in --color-card-title:
+
+                        at rest        hovered
+        dark             4.34:1         1.82:1
+        light            2.34:1         1.42:1      (4.5:1 is the bar)
+
+   Three of those four fail, and the hovered pair fail badly. That is the app's worst
+   readability moment and it happens ON PURPOSE every time you inspect a card: hovering takes
+   the picture to full strength, so the exact gesture used to look at a card is the one that
+   erases its label.
+
+   THE FIX IS THE PLATE, NOT THE PICTURE — which matters, because the obvious alternative was to
+   turn the thumbnail down, and both of its values are settled preferences that were arrived at
+   the hard way: "I like when you hover over the video it turns them 100% opaque", and the light
+   mode figure landed at 72% after 85% came back as "too dark now, back it off maybe 10-15%".
+   Strengthening the plate fixes the legibility without touching either.
+
+   The values are solved, not chosen — and then solved again, because the first pass overshot.
+   Fixing an unreadable label, the plate went to the strength that made every case comfortable,
+   which is a different target from the strength every case NEEDS. Both themes came back as too
+   opaque: "the light mode queue card model name bar isn't transparent enough", "neither is the
+   dark mode". The plate is meant to be a pane over the picture, not a lid on it.
+
+   So each value is now the THINNEST that still clears 4.5:1 against the worst picture that
+   could appear, with a little margin and no more. The two states are solved separately, because
+   they face different problems: at rest the picture is dimmed (50% dark, 72% light) and the
+   plate barely has to work, while hovering takes the picture to full strength and the plate has
+   to carry the label alone. That is why the resting value can be so much thinner than it was.
+
+                     at rest              hovered
+        dark   0.62 -> 0.52 (5.04:1)   0.85 -> 0.78 (5.63:1)
+        light  0.85 -> 0.56 (4.75:1)   0.85 -> 0.68 (4.83:1)
+
+   Light no longer sits at its hover value all day, which it only ever did because the title ink
+   was too pale to allow anything else.
+
+   AND THE TITLE INK IS WHAT PAYS FOR IT — the two are one decision, which only became obvious
+   when the palette went back. The transparency above was first bought with a neutral #333333
+   title; returning to this palette returns the title to a mid blue, and #1a5c8a needs a plate of
+   0.75 at rest and 0.82 hovered, which is barely a pane at all. Measured down the same hue —
+   only the lightness moving, so the title stays the blue it was — each two-percent step of
+   darkness buys roughly four points of plate:
+
+        #1a5c8a  needs 0.75 / 0.82      #144568  needs 0.58 / 0.69
+        #175179  needs 0.67 / 0.76      #123f5f  needs 0.54 / 0.66   <- chosen
+        #154b70  needs 0.62 / 0.72      #103a57  needs 0.51 / 0.64
+
+   #123f5f is the middle of that range: still recognisably the palette's blue rather than a navy,
+   and it holds the plates at the transparency that was asked for. Going deeper would thin the
+   plate further and darken every model name in every list; going lighter puts the lid back on.
+
+   THE PICTURE IS STILL NOT THE LEVER. Both thumbnail figures are settled preferences arrived at
+   the hard way — "I like when you hover over the video it turns them 100% opaque", and 72% in
+   light after 85% came back as "too dark now, back it off maybe 10-15%". Every value above moves
+   the plate and leaves the picture alone.
+
+   tests/test_contrast.py checks all four against pure white and pure black, which bounds every
+   picture the site could ever return. */
+.qcard-plate {
+  background: rgba(12, 26, 34, 0.52);
+  border-bottom: 1px solid rgba(185, 228, 232, 0.16);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  /* Matches .qcard-shot's own transition, so the plate and the picture move together rather
+     than the label lagging behind the thing that is about to obscure it. */
+  transition: background 0.18s var(--ease-smooth);
+}
+.group:hover .qcard-plate {
+  background: rgba(12, 26, 34, 0.78);
+}
+[data-theme="light"] .qcard-plate {
+  background: rgba(249, 253, 252, 0.56);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 5px rgba(8, 40, 42, 0.13);
+}
+[data-theme="light"] .group:hover .qcard-plate {
+  background: rgba(249, 253, 252, 0.68);
+}
+
+/* OFF-SCREEN CARDS: TRIED, REVERTED, AND WORTH THE NOTE SO IT IS NOT TRIED AGAIN BLIND.
+   ────────────────────────────────────────────────────────────────────────────────────────────
+   The Catalog USED TO keep all 1,147 cards rendered — about ten thousand elements, of which
+   sixty were ever on screen (it windows now; see useWindowedRows) — so at the time
+   `content-visibility: auto` on the card looked like the whole win for one line: the card stays
+   in the DOM, keeps its place, stays findable, and the browser skips its layout and paint while
+   it is far from the viewport.
+
+   AT 4K IT PUT HOLES IN THE GRID. Reported with a screenshot within the hour: three cards in a
+   row, then blank cells, then the next row starting midway across. Those blanks were not missing
+   cards — they were skipped ones, holding their grid cells at the stand-in height and painting
+   nothing. On a 2118px-tall viewport the "near the viewport" margin the browser applies is not
+   enough during the mount burst, and the cascade animates through the middle of it.
+
+   That is the same symptom as the hole-in-the-grid bug this project already fixed once, arriving
+   from a completely different direction — and it is the reason for the standing rule that every
+   change to this grid is checked at 4K. It was not, and one hour later it was reported.
+
+   IF THIS IS ATTEMPTED AGAIN: content-visibility has no knob for this. `contain-intrinsic-size`
+   controls the stand-in HEIGHT, not when the browser decides a card is close enough to render,
+   and there is no property that does. The real answer was a windowed grid that computes the
+   visible rows itself — rejected at first for a good reason (the scrollbar starts short and
+   grows) that a FIXED-ROW-HEIGHT windower does not have, because it knows the total height up
+   front. That is what useWindowedRows is now, on both grids, the run log and the schedule
+   picker; the revert recorded here still stands.
+*/
+
+.card-error-portal {
+  position: fixed;
+  width: 340px;
+  max-width: 70vw;
+  /* Dark red/black error bubble (user request: "dark red/black popup color for
+     the error bubble when you hover over any error"). Intentionally the SAME in
+     both themes — a dark error bubble reads correctly on a light page too, and
+     red-on-dark is the universal "this is an error" signal. */
+  background: rgba(34, 6, 6, 0.96);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  border-radius: var(--radius-panel);
+  padding: 10px 13px;
+  font-size: var(--text-ui-md);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: normal;
+  color: #fecaca;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  z-index: var(--z-tooltip);
+  box-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  animation: tipIn 0.18s var(--ease-smooth) both;
+}
+
+/* THE SAME BUBBLE IN TAN, for the no-thumbnail warning — which is not an error.
+   Red carries a specific meaning here (the generation failed, and the card is red to match),
+   and this bubble belongs to a card that SUCCEEDED. Wearing the error colour made it read as a
+   failure the moment it opened, contradicting both the tan card behind it and the sentence
+   inside it. Same geometry, same dark ground so it stays legible in either theme; the hue is
+   --color-unpublished, which is where the tan card and the key's swatch already come from. */
+.card-error-portal--warn {
+  background: rgba(32, 24, 10, 0.96);
+  border-color: rgba(212, 184, 150, 0.55);
+  color: #f0dfc6;
+}
+
+/* Model-name hover bubble (portal) — revealed only when a card's name is
+   actually clipped (see TruncationTip). Neutral + theme-aware, matching the
+   other dashboard tooltip bubbles (var(--color-overlay)/--color-primary), so
+   it reads correctly in both light and dark. Sits ABOVE the name via
+   translateY(-100%); fade-only entrance so that transform isn't clobbered. */
+.card-name-portal {
+  position: fixed;
+  max-width: 70vw;
+  transform: translateY(-100%);
+  background: var(--color-overlay);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  padding: 7px 11px;
+  font-size: var(--text-ui-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-primary);
+  white-space: normal;
+  overflow-wrap: break-word;
+  z-index: var(--z-tooltip);
+  box-shadow: var(--shadow-panel);
+  pointer-events: none;
+  animation: cardTipFade 0.14s var(--ease-smooth) both;
+}
+@keyframes cardTipFade { from { opacity: 0 } to { opacity: 1 } }
+
+/* ── Motion system ── Two easing curves cover every new animation added in
+   the "less static" pass: --ease-smooth (no overshoot — hovers, page/panel
+   transitions, anything that should feel calm) and --ease-spring (a small
+   overshoot — confirmations, status pops, anything that should feel like it
+   landed with a little life). Per Apple's HIG (Motion) and general
+   micro-interaction guidance: keep durations short (~150-400ms), use real
+   easing instead of linear motion, and make every animation optional. */
+:root {
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* THE cascade tempo — one pace for every staggered entrance in the app, taken from the
+     Add-Models chips because that is the pacing the user picked. Change it here and every
+     grid, list, and chip row changes together; nothing else should hard-code a stagger. */
+  --cascade-step: 58ms;    /* between one item and the next */
+  --cascade-rise: 0.45s;   /* how long a single item takes to arrive */
+  /* Where the stagger STOPS. Everything past this arrives together, so the sweep has a fixed
+     length however long the list is. Shared by the queue, the Add-Models pills and the
+     Catalog grid — they used to differ (40 for pills, 200 for cards), which is why the same
+     animation felt different depending where you were looking: a card at position 65 drifted in
+     almost four seconds late while a pill at 65 came in with the 40th. */
+  /* Replaced at runtime by useCascadeCap with a figure measured from the window — a 4K monitor
+     shows far more cards at once than a laptop, and anything past the cap arrives in one lump, so
+     a fixed number is wrong on one screen or the other. This value is only the fallback for the
+     moment before that runs. */
+  --cascade-cap: 40;
+}
+
+/* ── Animations ── */
+@keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes pulse    { 0%, 100% { opacity: 1 } 50% { opacity: 0.4 } }
+@keyframes fadeIn   { from { opacity: 0 } to { opacity: 1 } }
+@keyframes slideUp  { from { transform: translateY(16px) scale(0.98); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes shimmer  { 0% { background-position: 100% 0 } 100% { background-position: -100% 0 } }
+/* Composited shimmer for .prog-fill — see its comment. translate3d (not translateX)
+   so the movement is GPU sub-pixel interpolated; a whole-pixel step at this size is
+   itself visible as jitter. */
+@keyframes shimmerSlide { from { transform: translate3d(0, 0, 0) } to { transform: translate3d(-50%, 0, 0) } }
+/* Card/row entrance — smaller travel distance than slideUp (modals/panels
+   pop OVER content so they can afford a bigger move; grid items sit AMONG
+   siblings, so a large shift reads as jarring/jumpy rather than lively). */
+@keyframes riseIn   { from { transform: translateY(14px); opacity: 0 } to { transform: none; opacity: 1 } }
+/* Dropdown/popover entrance — falls + settles from its trigger, origin at
+   the top (dropdowns hang downward; slideUp's upward travel reads backwards
+   for them). */
+@keyframes dropIn   { from { transform: translateY(-5px) scale(0.97); opacity: 0 } to { transform: none; opacity: 1 } }
+/* Tooltip-bubble entrance — tiny rise + settle for portal bubbles that
+   mount fresh (CardErrorTip); CSS-only ::after bubbles get the same feel
+   via a transform+opacity transition instead (they're always in the DOM). */
+@keyframes tipIn    { from { transform: translateY(4px) scale(0.98); opacity: 0 } to { transform: none; opacity: 1 } }
+/* One-shot "it just changed" pop — status badges/icons re-trigger this via
+   React's key={status} remount trick (see QueueCard) so it plays exactly
+   once per transition, never on every re-render. */
+@keyframes popIn    { 0% { transform: scale(0.55); opacity: 0 } 60% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+/* Brief ring flash around a card the instant its status changes — same
+   key-remount trick, applied to the whole card so a state change is
+   noticeable even if you're not looking directly at the badge. */
+@keyframes ringFlash {
+  0%   { box-shadow: 0 0 0 0 currentColor; }
+  30%  { box-shadow: 0 0 0 4px currentColor; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+/* ONE cascade tempo AND ONE cap everywhere (--cascade-step / --cascade-rise / --cascade-cap
+   above). The pacing is the Add-Models chips', chosen by the user; the grids used to run 13ms
+   faster, which read as two different animations in the same app. The cap is a length not a
+   speed: it decides where the stagger stops and the remainder appears together - and it is
+   sized to the window by useCascadeCap (about 700 at 4K; 40 is only the fallback before it
+   runs), so nothing on screen is ever past it. The fixed per-place caps this note once
+   described (200 for the grids, 40 for the chips; 22 and a Catalog-only 48 were tried and read
+   as "five rows slow, then the rest snaps in") went with it (C26). */
+.animate-card-in { animation: riseIn var(--cascade-rise) var(--ease-smooth) both; animation-delay: calc(min(var(--stagger-index, 0), var(--cascade-cap)) * var(--cascade-step)); }
+/* Add-Models chips: the same tempo and the same cap as the cards; a class of their own only
+   so the chips can be found and switched off on their own. (This once pointed at a
+   CASCADE_COUNT constant that no longer exists — it named the by-position capping that
+   useFrozenIndex.ts marks RETIRED, so the pointer outlived the idea by longer than the idea
+   lasted. Nothing is excluded from the cascade: the cap is on the delay, never on the set.) */
+.animate-chip-in { animation: riseIn var(--cascade-rise) var(--ease-smooth) both; animation-delay: calc(min(var(--stagger-index, 0), var(--cascade-cap)) * var(--cascade-step)); }
+.animate-pop     { animation: popIn 0.36s var(--ease-spring) both; }
+/* AMBIENT float: a gentle, continuous bob so idle cards feel alive alongside
+   the sheen shimmer. Staggered per card (via --stagger-index) so the grid
+   drifts like a soft tide rather than moving in lockstep. Applied only once a
+   card's entrance is done and it isn't the running-pulse card (see QueueCard),
+   so it never fights those animations for the single `animation` slot. */
+/* THE BREATHE IS SPLIT OFF, because it cannot run on a card that has a picture behind it.
+   ────────────────────────────────────────────────────────────────────────────────────────────
+   The title plate's opacities are documented a few hundred lines up as "the THINNEST that still
+   clears 4.5:1 against the worst picture that could appear, with a little margin and no more".
+   Fading the whole card fades the title AND its plate together, and spends exactly that margin:
+   measured at the 0.82 trough, the model name falls to 4.18:1 in dark and 3.45:1 in light. Two
+   rules in this stylesheet contradicting each other, on the app's primary reading target, on
+   every idle card, continuously.
+
+   RAISING THE TROUGH DOES NOT FIX IT. Dark clears at 0.90, but light starts at 4.80:1 and is
+   still at 4.31:1 by 0.94 — any fade a person could notice takes it under. There is no value
+   that keeps both the effect and the floor.
+
+   WITHOUT A PICTURE THERE IS NO PROBLEM. The title then sits on the card surface, where it
+   measures 18.3:1 in dark and 9.2:1 in light — the 0.82 breathe leaves it at 12.4 and 7.1, with
+   room to spare. So the breathe stays exactly where it is safe and stops where it is not, which
+   is a narrower change than dropping it and a truer one than weakening it everywhere.
+
+   Waiting cards keep their corner hairline pulse regardless — the note below calls that "the
+   effect the user actually liked" — so a queued card is still visibly alive either way. */
+.card-float {
+  animation: cardFloat 7.5s ease-in-out infinite;
+  animation-delay: calc(min(var(--stagger-index, 0), 40) * -0.6s);
+  /* Promote each floating card to its OWN GPU compositor layer so the browser
+     rasterizes it once and slides that layer, instead of repainting the rounded
+     corners + border + shadow + glass every frame on the main thread (the
+     stutter). Only lives while .card-float is applied. The cardFloat keyframe
+     below uses translate3d so the movement is GPU sub-pixel interpolated —
+     without that, a 3px drift snaps to whole pixels and reads as up/down jitter
+     instead of a smooth float. */
+  will-change: transform, opacity;
+}
+
+/* Both together, for a card with nothing behind its title. Spelled out rather than layered
+   on top of .card-float, because the `animation` shorthand replaces rather than adds — a
+   second rule would silently drop the drift instead of joining it. */
+.card-float.card-breathe {
+  animation: cardFloat 7.5s ease-in-out infinite, cardBreathe 2.8s ease-in-out infinite;
+  animation-delay: calc(min(var(--stagger-index, 0), 40) * -0.6s), 0s;
+}
+/* While a drag-reorder is in flight, freeze the ambient float: it animates
+   `transform`, and a running animation always beats the inline `transform` the
+   FLIP glide uses — so without this the cards wouldn't actually slide. The
+   grid gets `dragging-active` during the drag and for ~320ms after the drop
+   (see Dashboard's flipActive), then the float resumes on its own. */
+.dragging-active .card-float { animation: none !important; }
+/* translate3d (not translateY) so the browser runs this on the GPU with
+   sub-pixel interpolation — the difference between a smooth glide and the
+   whole-pixel up/down jitter. */
+@keyframes cardFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -4px, 0); } }
+/* Gentle "breathing" — the generating pulse's calmer cousin. This class is
+   applied only to NON-running cards (see QueueCard), so queued/idle cards get
+   this barely-there breathe while the actively-generating card keeps its
+   stronger full pulse — i.e. the effect naturally ramps up from subtle in the
+   queue to prominent while generating, exactly as asked. */
+@keyframes cardBreathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+/* QUEUED-CARD CORNER HAIRLINE — the effect the user actually liked: a thin
+   white line that gently pulses, barely visible and reading strongest where the
+   rounded corners are (a 1px inset ring pools visually at the corners). This is
+   the deliberate, stable stand-in for the old "white lines" corner artifact.
+   On ::before (the card's ::after is .sheen's hover shimmer); box-shadow +
+   opacity only, no backdrop-filter, so it can't bring the real glitch back.
+   Applied to WAITING (queued) cards only — see QueueCard. */
+.card-corner-line::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  /* Reveal the hairline ONLY near the four rounded corners — a soft circular
+     mask at each corner (they union by default), transparent along the middle
+     of every edge. Reads as faint corner brackets, not a full ring. */
+  -webkit-mask:
+    radial-gradient(circle 20px at top left,     #000 45%, transparent 100%),
+    radial-gradient(circle 20px at top right,    #000 45%, transparent 100%),
+    radial-gradient(circle 20px at bottom left,  #000 45%, transparent 100%),
+    radial-gradient(circle 20px at bottom right, #000 45%, transparent 100%);
+  mask:
+    radial-gradient(circle 20px at top left,     #000 45%, transparent 100%),
+    radial-gradient(circle 20px at top right,    #000 45%, transparent 100%),
+    radial-gradient(circle 20px at bottom left,  #000 45%, transparent 100%),
+    radial-gradient(circle 20px at bottom right, #000 45%, transparent 100%);
+  /* DIM while just sitting in the queue (no run yet)… */
+  animation: cornerLineIdle 3.2s ease-in-out infinite;
+}
+/* …BRIGHTER once a run is going (grid gets .run-active — see Dashboard). */
+.run-active .card-corner-line::before { animation: cornerLineRun 2.2s ease-in-out infinite; }
+@keyframes cornerLineIdle { 0%, 100% { opacity: 0.05; } 50% { opacity: 0.2; } }
+@keyframes cornerLineRun  { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.6; } }
+.animate-ring-flash::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  color: currentColor; animation: ringFlash 0.6s var(--ease-smooth) both;
+}
+
+/* ── Pulse dot for running indicator ── */
+.pulse-dot { animation: pulse 1.2s ease-in-out infinite; }
+
+/* ── Thin shadowed line divider — a soft depth cue between two stacked
+   sections. Margin (full sidebar bleed vs. content gutter) is supplied by
+   the caller via Tailwind utilities, not baked in here. ── */
+.hr-shadow-line {
+  /* Exactly TWO DEVICE pixels, not two CSS pixels. On a 125%-scaled display a 1px
+     line cannot land on a physical pixel boundary, so each divider either snapped
+     to one crisp row or straddled two — which is why some read thin and flat while
+     others looked thicker with a visible drop shadow, despite being the same
+     element (measured: identical width, colour and shadow on all seven). --dpr is
+     published by useDevicePixelRatio; the 1px fallback keeps this sane if it is
+     ever missing. Paired with the device-pixel snapping in useSidebarDensity, every
+     divider now renders the same way. */
+  height: calc(2px / var(--dpr, 1));
+  background: var(--color-line-strong);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  /* NEVER let a separator shrink away. These are 1px flex children of the
+     sidebar column, and flex-shrink defaults to 1 — so the moment that column is
+     even slightly over-full, every divider gets squashed toward 0 and the section
+     separators silently VANISH (observed: all 8 collapsing to 0.02px). A 1px rule
+     has nothing meaningful to give up, so it must be excluded from shrinking. */
+  flex-shrink: 0;
+}
+/* ── EVEN RHYTHM IN THE SIDEBAR COLUMN ──────────────────────────────────────
+   A divider is a flex child, so the column's `gap` lands on BOTH sides of it:
+   two sections with a divider between them end up twice as far apart as two
+   sections without one. That is the "large gap, small gap, large gap" the
+   sidebar was showing.
+
+   Pulling half a gap off each side makes the total space across a divider equal
+   to one plain gap, so every section is the same distance from the next whether
+   a divider sits between them or not. Uses the same --sidebar-gap the density
+   system sets, so it stays correct as that value changes. */
+.sb-divider {
+  /* Half the gap MINUS half the rule's own height, so the total distance across a divider
+     equals the distance across a plain boundary rather than being the rule's height wider. */
+  margin-top: calc((var(--sidebar-gap, 10px) + 2px) / -2);
+  margin-bottom: calc((var(--sidebar-gap, 10px) + 2px) / -2);
+}
+
+/* Two things deliberately share one boundary with NO divider between them, because
+   they are one subject: Quick Groups with its Sync button, and Scheduled Runs with
+   Send to Slack. Without a divider they got the whole gap, so the space read as
+   LARGER than a boundary that has a rule in the middle of it — the opposite of
+   "these belong together". Half a gap puts them at the same distance the eye sees
+   between a section and the divider beside it. */
+.sb-tight {
+  margin-top: calc(var(--sidebar-gap, 10px) / -2);
+}
+
+/* THE SIDEBAR NEVER SHOWS A SCROLLBAR. The density system's whole job is to make the
+   column fit, so a bar appearing means it overshot by a pixel or two — and a bar drawn
+   for two pixels is far more wrong-looking than two pixels of slack. Scrolling itself
+   stays possible as a safety valve (clipping would eat the tray button, which is a
+   real bug this app has had before); only the chrome is hidden. */
+[data-sidebar] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+[data-sidebar]::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* A section's own trailing bottom margin is spacing ON TOP of the sidebar's even
+   gap, so it silently widens that one boundary. Measured: 27px under Run Controls
+   against ~17px everywhere else. The sidebar gap is the only thing that should
+   space sections apart, so trailing margins inside a section are dropped. */
+[data-sidebar] > * > *:last-child {
+  margin-bottom: 0;
+}
+
+[data-theme="light"] .hr-shadow-line {
+  box-shadow: 0 1px 4px rgba(8, 40, 42, 0.18);
+}
+
+/* ── Button press feedback — every <button> in the app, so a click always
+   reads as registered even when the action behind it takes a moment. ── */
+button:not(:disabled) { transition: transform 0.1s ease, filter 0.1s ease; }
+button:not(:disabled):active { transform: scale(0.94); filter: brightness(0.92); }
+/* .btn-no-scale-press — opt-out for very WIDE full-row buttons (e.g. the
+   Add Models to Queue toggle bar, 1000px+). scale(0.94) shrinks a button
+   around its OWN CENTER: for a small button that's a couple imperceptible
+   pixels, but at 1000px+ wide it moves each edge ~30-50px the instant you
+   press down. A click only fires if mouse-down and mouse-up land on the
+   same element — press near an edge (e.g. the caret) and the button's edge
+   jumps inward out from under your still-stationary cursor before you
+   release, so the click never registers at all. Center clicks barely move
+   and still work, which is exactly the "middle works, edges don't, and the
+   text visibly jumps right" bug this fixes. Keep the brightness dim (no
+   geometry change) so a press still reads as registered. */
+.btn-no-scale-press:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  /* THE BLANKET FIRST, THEN THE SPECIFICS. Everything below this names a class, and a rule that
+     names classes can only ever cover the classes somebody remembered. Eleven animations were
+     written as inline Tailwind utilities — `[animation:dropIn_0.14s_…]` on both pickers, the
+     split button, the quick-groups popover, the environment panel, both modal layers, the page
+     transition, the scan bar, and the pulsing queue card — and not one of them was in this block.
+     Somebody who has asked their operating system to stop moving things still had every popover
+     drop in and every card pulse.
+
+     `0.01ms` rather than `none`: an animation with `both` fill leaves the element in its END
+     state, which is the visible one. Setting `none` instead is what made the separate
+     `.animate-card-in { opacity: 1 }` rule below necessary — with a near-zero duration the
+     animation simply finishes immediately and nothing has to be un-hidden by hand.
+
+     The specific rules below are still needed and still do work: they kill idle loops and hover
+     transforms that a duration alone would only make instantaneous rather than absent. */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  button:not(:disabled):active { transform: none; }
+  .animate-card-in, .animate-pop, .animate-ring-flash::after { animation: none !important; }
+  .animate-card-in { opacity: 1; transform: none; }
+  .card-float { animation: none !important; transform: none; }
+  .card-corner-line::before { animation: none; opacity: 0.22; }   /* static faint hairline */
+  body::before, body::after { animation: none; }
+  .sheen::after { display: none; }
+  .card-error-portal { animation: none; }
+  /* All four placements, not two. This named .info-tip and .card-error-tip only, so the
+     centred and legend bubbles kept their travel with reduced motion on — an omission that was
+     invisible until the bubbles were consolidated and the asymmetry showed. */
+  :where(.info-tip, .hover-tip, .legend-tip, .card-error-tip)::after,
+  :where(.info-tip, .hover-tip, .legend-tip, .card-error-tip):hover::after {
+    transition: opacity 0.15s; transform: translateX(var(--tip-x, 0));
+  }
+}
+
+/* ── Centered nav group (mockup .hd-center) — needs theme-aware surface.
+   backdrop-blur is safe here: ONE floating element with no hover transform,
+   nothing like the many-blurred-grid-cards-with-hover-lift combination that
+   triggered the WebView2 compositor bug. ── */
+.hd-center-box {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.09);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.07) inset, 0 6px 16px -6px rgba(0,0,0,0.4);
+}
+[data-theme="light"] .hd-center-box { background: rgba(8,40,42,0.06); border-color: rgba(8,40,42,0.14); }
+.hd-divider { background: rgba(255,255,255,0.10); }
+[data-theme="light"] .hd-divider { background: rgba(8,40,42,0.14); }
+
+/* ── Run Controls progress bar — shimmer gradient from the mockup ── */
+.prog-track {
+  height: 5px; border-radius: 9999px; overflow: hidden;
+  background: rgba(120, 140, 140, 0.25);
+}
+[data-theme="light"] .prog-track { background: rgba(8, 46, 48, 0.14); }
+/* The shimmer is a SLIDING LAYER, not an animated background-position.
+   background-position cannot be composited: the browser has to repaint this element
+   on the main thread every single frame, so the moment the main thread is busy (a run
+   updating, ~70 cards floating) the shimmer drops to whatever frames are left and
+   reads as stop-motion — reported live. A transform on a child is handed to the
+   compositor and keeps moving smoothly no matter how busy the main thread is.
+
+   The child is twice as wide and carries a gradient that repeats across both halves,
+   so translating it by -50% loops seamlessly. */
+.prog-fill {
+  position: relative;
+  height: 100%; border-radius: 9999px;
+  overflow: hidden;
+  background: var(--color-accent-2);
+  /* Matches the 2s progress poll so the bar GLIDES between updates instead of
+     jumping on each one. `linear` for the same reason — an eased step reads as a
+     lurch. */
+  transition: width 2s linear;
+}
+.prog-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 200%;
+  background: linear-gradient(90deg,
+    var(--color-accent-2), var(--color-accent), #cdf3f5, var(--color-accent), var(--color-accent-2),
+    var(--color-accent-2), var(--color-accent), #cdf3f5, var(--color-accent), var(--color-accent-2));
+  animation: shimmerSlide 2.6s linear infinite;
+  will-change: transform;
+}
+[data-theme="light"] .prog-fill::after {
+  background: linear-gradient(90deg,
+    var(--color-accent-2), var(--color-accent), #3fa8b0, var(--color-accent), var(--color-accent-2),
+    var(--color-accent-2), var(--color-accent), #3fa8b0, var(--color-accent), var(--color-accent-2));
+}

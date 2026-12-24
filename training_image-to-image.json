@@ -1,0 +1,495 @@
+{
+  "url": "https://dev.example.com/image-to-image",
+  "picker_open": {
+    "url": "https://dev.example.com/image-to-image",
+    "sliders": [],
+    "buttons": [
+      {
+        "text": "933k",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "9+",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "3D Render",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Clear",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Sample",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Enhance",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Item #1",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Browse Uploaded Files",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Auto",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Landscape16:9",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Landscape4:3",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Square (HD)1:1",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Square1:1",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Portrait3:4",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Portrait9:16",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "None",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Regular",
+        "disabled": false,
+        "selected": true
+      },
+      {
+        "text": "Seed value for generation",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Png",
+        "disabled": false,
+        "selected": true
+      },
+      {
+        "text": "Jpeg",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Webp",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "1",
+        "disabled": false,
+        "selected": true
+      },
+      {
+        "text": "2",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "3",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "4",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Create",
+        "disabled": true,
+        "selected": false
+      },
+      {
+        "text": "All Generations",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "All Statuses",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Newest First",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Add to favorites",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "More actions",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Close",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Uploaded Files",
+        "disabled": false,
+        "selected": true
+      },
+      {
+        "text": "Generated Media",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "10.pngToday",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "5.jpgToday",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "3.webpToday",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Screenshot 2026-06-20 143115.pngToday",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "20180718_172521.jpg3 days ago",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "a85b33f7-c712-4633-bd69-3aad6f2b97ce.png1 week ago",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "baa0d41d-df1a-47e1-9dc8-5c29a7d609e1.png1 week ago",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "2a623094-21a3-448a-af95-0e34633d0f03.png1 week ago",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "1ced2cab-06af-4bf3-bde9-64bfa51c9409.png1 week ago",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "otoy_studio_image_A_modern_living_room_2026-06-09T20-42-04.png1 week ago",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "IMG_4052.jpeg1 week ago",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "IMG_4051.jpeg1 week ago",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "IMG_4053.jpeg1 week ago",
+        "disabled": false,
+        "selected": false
+      }
+    ],
+    "dropdowns": [
+      {
+        "label": "Selected model: FLUX.2 - (LoRA) Virtual Try-on. Click to change.",
+        "currentValue": "FLUX.2 - (LoRA) Virtual Try-onApplies clothing virtually for realistic outfit vi"
+      },
+      {
+        "label": "Filter: All Generations",
+        "currentValue": "All Generations"
+      },
+      {
+        "label": "Filter: All Statuses",
+        "currentValue": "All Statuses"
+      }
+    ],
+    "uploads": [],
+    "textareas": [
+      {
+        "placeholder": "Enter your prompt here...",
+        "maxlength": 1000
+      }
+    ],
+    "picker": {
+      "type": "toolbar",
+      "tabs": [],
+      "buttons": [
+        {
+          "text": "Add to favorites",
+          "selected": false,
+          "role": "button"
+        },
+        {
+          "text": "More actions",
+          "selected": false,
+          "role": "button"
+        }
+      ],
+      "uploads": [],
+      "hasUseButton": false,
+      "hasUploadButton": false
+    },
+    "hasBrowseButton": true,
+    "browseButtonCount": 1,
+    "browseButtonTexts": [
+      "Browse Uploaded Files"
+    ],
+    "hasInlinePicker": false
+  },
+  "after_select": {
+    "url": "https://dev.example.com/image-to-image",
+    "sliders": [],
+    "buttons": [
+      {
+        "text": "933k",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "9+",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "3D Render",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Clear",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Sample",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Enhance",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Item #1",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "2816 × 1536",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Auto",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Landscape16:9",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Landscape4:3",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Square (HD)1:1",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Square1:1",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Portrait3:4",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Portrait9:16",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "None",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Regular",
+        "disabled": false,
+        "selected": true
+      },
+      {
+        "text": "Seed value for generation",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Png",
+        "disabled": false,
+        "selected": true
+      },
+      {
+        "text": "Jpeg",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Webp",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "1",
+        "disabled": false,
+        "selected": true
+      },
+      {
+        "text": "2",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "3",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "4",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Create",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "All Generations",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "All Statuses",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Newest First",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "Add to favorites",
+        "disabled": false,
+        "selected": false
+      },
+      {
+        "text": "More actions",
+        "disabled": false,
+        "selected": false
+      }
+    ],
+    "dropdowns": [
+      {
+        "label": "Selected model: FLUX.2 - (LoRA) Virtual Try-on. Click to change.",
+        "currentValue": "FLUX.2 - (LoRA) Virtual Try-onApplies clothing virtually for realistic outfit vi"
+      },
+      {
+        "label": "Filter: All Generations",
+        "currentValue": "All Generations"
+      },
+      {
+        "label": "Filter: All Statuses",
+        "currentValue": "All Statuses"
+      }
+    ],
+    "uploads": [],
+    "textareas": [
+      {
+        "placeholder": "Enter your prompt here...",
+        "maxlength": 1000
+      }
+    ],
+    "picker": {
+      "type": "toolbar",
+      "tabs": [],
+      "buttons": [
+        {
+          "text": "Add to favorites",
+          "selected": false,
+          "role": "button"
+        },
+        {
+          "text": "More actions",
+          "selected": false,
+          "role": "button"
+        }
+      ],
+      "uploads": [],
+      "hasUseButton": false,
+      "hasUploadButton": false
+    },
+    "hasBrowseButton": false,
+    "browseButtonCount": 0,
+    "browseButtonTexts": [],
+    "hasInlinePicker": false
+  }
+}

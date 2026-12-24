@@ -1,0 +1,186 @@
+# ── Secrets & session state — never commit ──────────────────────────
+credentials.json
+auth.json
+# Each user's own Slack bot token + channel ID (see slack_notify.py). A token is
+# a password: it must stay on the machine that entered it and never reach the
+# repo, or every install would post as whoever committed it.
+slack_config.json
+# Same rule for the report-hosting token (GitHub, write-only): per-user, never bundled.
+report_hosting.json
+# This machine's own Anthropic key, entered by whoever installed it. Same treatment as
+# the Slack token: per-user, never committed, never bundled.
+claude_config.json
+
+# ── Playwright browser profiles — large, contain session cookies ────
+browser_profile/
+browser_profile_tests/
+browser_profile_discovery/
+# Live session cookies shared between those profiles - same sensitivity as the
+# profiles themselves, and must never be committed or shipped.
+browser_session.json
+browser_profile_costsync/
+# The RESULT VIEWER's profile — same rule as every other one above, and it was missing.
+# It holds the same signed-in cookies the app itself uses, and it only comes into
+# existence the first time somebody clicks a card, which is why it was never noticed.
+browser_profile_viewer/
+.dashboard_profile/
+
+# ── Runtime state files — generated at run time, not source ─────────
+models_discovered.json
+run_log.json
+*.flag
+window_prefs.json
+dashboard_prefs.json
+ui_prefs.json
+my_favorites.json
+model_hints.json
+model_hints_betaprod.json
+model_hints_prod.json
+model_costs.json
+model_costs_betaprod.json
+model_costs_prod.json
+model_schemas.json
+pending_confirmations.json
+delayed_failures.json
+sync_result.json
+discovery_result.json
+overnight_active_backup.json
+overnight_retry_list*.json
+# Per-machine scheduled runs — each teammate keeps their own list.
+schedules.json
+# Staged model lists a scheduled run hands to the automation via --queue-file,
+# plus the transient XML used to register a Windows task. Both are regenerated
+# on every run and mean nothing on another machine.
+_scheduled_queues/
+
+# ── Generated launcher scripts (written by server.py at runtime) ────
+_run_discovery.bat
+_run_discovery_full.bat
+_run_sync.bat
+
+# ── Runtime artifacts: videos, traces, logs ──────────────────────────
+run_videos/
+test-results/
+console_log.txt
+console_err.txt
+overnight_run_console.txt
+overnight_scan_log.txt
+overnight_training_log.txt
+overnight_training_report.md
+model_scan.log
+model_scan_results.json
+
+# ── Build outputs — regenerable ──────────────────────────────────────
+dist/
+_ui/
+frontend/dist/
+_build_tmp/
+build/
+src-tauri/target/
+frontend/src-tauri/target/
+
+# ── Dependencies ─────────────────────────────────────────────────────
+node_modules/
+
+# ── Historical snapshots — use git history instead ───────────────────
+versions_archive/
+
+# ── Reference image assets — binary, not source ──────────────────────
+# (patterns recurse into the per-object subfolders; SETUP.md stays tracked)
+reference_images/**/*.jpg
+reference_images/**/*.jpeg
+reference_images/**/*.png
+reference_images/**/*.webp
+
+# ── Local media pools — user-supplied test assets ─────────────────────
+media_upload/
+
+# ── Python cache ─────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+tests/_tmp/
+tests/shots/
+tests/regression/
+tests/aurora_check/
+
+# ── Runtime state — never commit, and never DELETE either ─────────────
+# These are written by the app as it runs. Two are on the protected-systems list and losing
+# them costs real knowledge, not just a rebuild:
+#   learned_constraints.json  the per-model memory of values the site actually accepted
+#   _thumb_cache/             the local thumbnail cache that makes view-switching instant
+# The rest are caches, snapshots and logs — safe to lose, still not ours to commit.
+learned_constraints.json
+_thumb_cache/
+_active_snapshot.json
+_lora_candidates.json
+_test50.json
+_tooltip_rescan_progress.json
+media_durations.json
+edit_test_queue.json
+submitted_requests.json
+submitted_requests.cost-estimates.json
+run_log.previous.json
+logs/
+*.log
+tests/.last_full_sweep.json
+scan_progress.json
+
+# Refactoring-tool dumps and a stray run-log copy, all committed by accident.
+# Named here so the next tool run cannot put them back.
+/.json
+/g.json
+/rev.json
+_sized_cache/
+
+# Generated end-of-run failure write-ups — an artefact of a run, never source.
+qa_report_*.txt
+recent_platform_picks.json
+claude_pending_questions.json
+claude_verdicts.json
+claude_prompt_pool.json
+run_digest_last.txt
+url_health.json
+
+# Masks built to match an uploaded file (see oa_masks.py) — derived, never curated.
+_generated_masks/
+# Silhouettes built once from the site's own segmentation (see oa_masks.py).
+_object_masks/
+
+# Run artefacts — written beside the app every run. Two hundred and thirty-five of these had
+# accumulated untracked; none of them is source.
+#
+# NO TRAILING COMMENTS BELOW. gitignore has no inline comment syntax — a "pattern  # why" line
+# is one pattern including the hash and the words, so the first version of this block silently
+# ignored nothing at all. The reasons go on their own lines.
+
+# one per run, written beside the app — output, not source
+run_log_*.txt
+# the live board and its backups; the app's state, not the code's
+run_log*.json
+# whether the last Slack post landed — per-machine state
+slack_last_report.json
+# a suite's scratch directory
+tests/_tmp_masks/
+# frame pairs built from the pool at run time (see a_frame_pair)
+_generated_pairs/
+# hand-made safety copies of the catalogue
+models_discovered*.bak
+models_discovered*.before-*
+
+# generated: the site's own example images, fetched on demand and safe to delete
+_example_cache/
+
+# ── Left out of the public repository: generated per machine ──────────
+environments.json
+models_discovered_*.json
+model_requirements.json
+model_hints_*.json
+run_log_*.txt
+_*_queue.json
+_prove.json
+_recheck.json
+.sanity_active_backup.json
+.tried_models.json
+claude_last.json
+self_learning_ledger.json

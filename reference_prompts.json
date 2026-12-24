@@ -1,0 +1,49 @@
+{
+  "_comment": "Prompt library for the knitted dragon reference object. The automation picks from these when submitting multi-view 3D jobs. Vary phrasing to avoid model bias toward one description style.",
+
+  "subject_tags": [
+    "green knitted stuffed dragon toy",
+    "knit plush dragon",
+    "handmade yarn dragon stuffed animal",
+    "green fabric dragon figurine",
+    "knitted dragon plushie"
+  ],
+
+  "prompts": [
+    "green knitted stuffed dragon toy, soft yarn texture, white background, plush stuffed animal",
+    "handmade knit dragon plushie, emerald green yarn, stuffed animal with bat wings and spiny back",
+    "children's plush dragon toy, knitted green fabric, soft stuffed animal, isolated white background",
+    "knitted stuffed dragon figurine, sage green yarn texture, toy with wings horns and tail",
+    "cute knit dragon plush, green textile, stuffed animal standing upright, dragon with small bat wings",
+    "soft toy dragon, woven knit texture, green plushie with dorsal spines and curved tail",
+    "handcrafted dragon stuffed animal, knit fabric, emerald green, plush toy with spiny crest",
+    "green yarn dragon plush toy, knitted textile surface, stuffed animal with wings and scaly spines",
+    "knit stuffed dragon, green plushie, soft toy figurine with tail horns and small bat-like wings",
+    "plush dragon toy, hand-knitted green yarn, children's stuffed animal with spiny ridge and dragon wings"
+  ],
+
+  "negative_prompt": "photorealistic, real animal, CGI render, smooth skin, scales, 3D model, illustration",
+
+  "angle_to_filename": {
+    "front":       "front.jpg",
+    "back":        "back.jpg",
+    "left":        "left.jpg",
+    "right":       "right.jpg",
+    "top":         "top.jpg",
+    "front_top":   "front_top.jpg",
+    "front_left":  "front_left.jpg",
+    "front_right": "front_right.jpg",
+
+    "side":           "left.jpg",
+    "side_left":      "left.jpg",
+    "side_right":     "right.jpg",
+    "overhead":       "top.jpg",
+    "bird_eye":       "top.jpg",
+    "rear":           "back.jpg",
+    "45_front_left":  "front_left.jpg",
+    "45_front_right": "front_right.jpg",
+    "diagonal_front": "front_left.jpg",
+    "3/4_front":      "front_right.jpg",
+    "bottom":         "top.jpg"
+  }
+}

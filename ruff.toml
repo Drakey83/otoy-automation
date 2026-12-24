@@ -1,0 +1,63 @@
+# The error checker. Runs in under a second over the whole project.
+#
+# WHY IT EXISTS, in one sentence: on 2026-08-07 fourteen references to helpers that had been
+# left behind by a refactor shipped to the installed app, every one of them a crash the moment
+# that line ran, and all 63 test suites were green. Two of them were in the code that matches a
+# model's name against the site, so a 123-model run failed on every single model and the app
+# could not find anything on the website at all.
+#
+# This tool would have caught all fourteen, by name and line number, in about half a second.
+# That is the whole argument. Rule F821 below is the one that does it.
+
+target-version = "py312"
+line-length = 110
+
+exclude = [
+    "browser_profile*",   # a live signed-in browser session, not source
+    "browsers",           # downloaded Chromium
+    "dist", "build",      # build output, regenerated
+    "python",             # the bundled interpreter
+    "node_modules",
+    "frontend",           # TypeScript has its own checker, already strict
+]
+
+[lint]
+# DELIBERATELY NARROW. This is a correctness gate, not a style opinion — the codebase has a
+# house style that works and reformatting 35,000 lines to satisfy a linter would be churn with
+# no safety gained, plus it would bury the rules below in noise nobody reads.
+#
+#   F   pyflakes — real defects: undefined names, unused imports, names defined twice,
+#       f-strings that forgot their placeholder, unreachable except clauses.
+#   E9  syntax and IO errors — a file that cannot even be parsed.
+#   B   bugbear — a small set of things that are legal Python and almost always wrong
+#       (a mutable default argument, a loop variable captured by a closure, `except` that
+#       swallows everything including Ctrl-C).
+#
+# Style rules (E1/E2/E3/W) are OFF on purpose. If they are ever turned on, do it in its own
+# commit that changes nothing else, or the next real bug will be invisible in the diff.
+select = ["F", "E9", "B"]
+
+# B008 fires on function calls in default arguments, which this codebase uses deliberately for
+# Playwright timeouts. B905 wants an explicit `strict=` on every zip; not worth 60 edits.
+ignore = ["B008", "B905"]
+
+[lint.per-file-ignores]
+# otoy_automation.py RE-EXPORTS names it does not itself use (tests/test_structural_budget.py
+# holds the exact count as a tripwire). That is the whole point: the engine was split into the
+# oa_* modules (tests/test_docs_state_the_real_numbers.py holds that count), and the scanner scripts (discover_models.py,
+# sync_popular_favorites.py, rescan_tooltips.py, auto_trainer.py) plus a lot of tests still
+# reach for them as `otoy_automation.<name>`. Removing them would break those at runtime while
+# every test here stayed green — the exact failure this file exists to prevent, in reverse.
+#
+# Only F401 is relaxed, and only here. F821 (the rule that matters) still applies to this file.
+"otoy_automation.py" = ["F401"]
+
+# Tests deliberately import modules for their side effects, and assert on things they do not
+# otherwise reference.
+"tests/*" = ["F401"]
+
+# VENDORED THIRD-PARTY CODE — the Zero123++ diffusers pipeline, copied in as published. Its
+# duplicate imports and `assert False` are how upstream wrote it. Reformatting someone else's
+# file makes the next upstream update a merge conflict for no benefit, and its problems are
+# not ours to own.
+"pipeline_zero123plus.py" = ["F811", "B011", "F401"]
